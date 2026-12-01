@@ -4,6 +4,7 @@ What changed in each version of the kit, what has been tested and what has not. 
 
 ## Versions
 
+- **1.1.0, 2026-12-01:** the board session starts work the turn a task is recorded. `BRAIN.md` sorts each task into three lanes: Claude finishes it through a subagent and puts it on a card to approve, a separate session takes work that ends in its own pull request or console session, and only the owner's own work stays a card alone. The hourly job marks such tasks "Work for Claude:" and the next chat session works them first. Not yet tested on a fresh setup.
 - **1.0.0, 2026-11-23, the first release:** the kit gets automated checks, a security policy and fixes from an independent code review.
   - **Checks:** 40 automated tests in `tests/` (the scripts on the sample, a round trip through the page's format, the job's lock, the preview, every placeholder documented, every link and JSON file valid, the page's code parses), run with `python3 -m unittest discover -s tests`. A GitHub workflow that runs them on Mac, Windows and Linux with Python 3.9 and 3.13 is included and has not run yet.
   - **Windows:** every script reads and writes UTF-8 and keeps line endings as they are; before, a name such as "Álvaro" stopped the scripts on Windows, and the preview could not start there.
