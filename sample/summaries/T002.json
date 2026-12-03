@@ -13,5 +13,11 @@
   "Risk: the clinic support guide is ready on 2026-03-12, one day before launch.",
   "People: Josh Reed builds the feature; Megan tests and sends the release email."
  ],
+ "short": "Launch online rescheduling",
+ "actor": {
+  "kind": "waiting",
+  "who": "Josh Reed"
+ },
+ "size": "half",
  "notesHash": "bd160ecb4234"
 }

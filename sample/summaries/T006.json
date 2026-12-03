@@ -12,5 +12,11 @@
   "Waiting on: the data team's reply to Karen Brooks.",
   "Numbers: 500 accounts differ between export and dashboard."
  ],
+ "short": "Get the corrected churn export",
+ "actor": {
+  "kind": "waiting",
+  "who": "Karen Brooks"
+ },
+ "size": "15m",
  "notesHash": "7caa75184a70"
 }

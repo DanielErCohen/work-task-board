@@ -2,7 +2,7 @@
 
 A private task board that Claude keeps for you. You open one page in the morning and see what waits on you today, who you meet and what to raise with each person, and the decisions Claude has already prepared for your yes or no. This folder is the kit that builds your own copy. Claude sets it up by asking you questions; you write no code and need no technical knowledge.
 
-![The board in a desktop browser: the Now block with two reminders and one card, Unblock others, the day's three meetings with the first one opened, two deadlines and the Focus line.](docs/img/board-desktop.png)
+![The board in a desktop browser: two reminders to read first, then Today, ranked: seven rows, each a short title with its reason below and who acts, the project and the date on the right.](docs/img/board-desktop.png)
 
 Every person, company and figure in the picture is invented. See the same sample in your browser, with nothing to install: https://danielercohen.github.io/ai-pm/toolkit/work-task-board-demo/
 
@@ -31,9 +31,9 @@ So far only the author's own Claude sessions have run this setup. No other perso
 
 ## What you get
 
-- **One page that follows your day.** At the top: **Now** (reminders and the decisions a date depends on), **Unblock others** (quick answers that let someone else start work), **The day** (one row per meeting from your calendar, with what you owe, what to ask and what to decide together), **Deadlines** and your three tasks to **Focus** on. Below it, every task, grouped and searchable.
+- **One page that follows your day.** At the top: the reminders to read first, then **Today, ranked**: one list of what to do now, tasks and decisions together, each a short title with the reason below it. A row opens in place; drag it to reorder, and the next morning's ranking learns from the move. Then **The day** (one row per meeting from your calendar, with what you owe, what to ask and what to decide together). Below it, every task, grouped and searchable, and a **Projects** tab with each project's state.
 - **Decisions prepared for you.** Each one arrives as a card: a drafted message, a comparison table, free time slots or a plain question, with a recommendation. You pick an option and press Send.
-- **A task list in plain text.** One table in a file called `tasks.md`, in your own notes folder. The page shows a copy of it. Each task opens to a description, the last decision, its history and its sources.
+- **A task list in plain text.** One table in a file called `tasks.md`, in your own notes folder. The page shows a copy of it. Each task opens to a description, the last decision, its history and its sources. You change a field there and it saves; a note marked **Ask Claude** becomes work for the next run.
 - **An Ask Claude box on the page.** You add, change or close a task by writing one sentence.
 - **An hourly job on your computer.** It files your meeting notes (by default the notes Gemini mails after a Google Meet call), reads your mail and chat (Gmail and Slack by default) twice a day for requests and promises, checks your calendar, applies the answers you gave on the page and writes the morning's page. It reads, files and prepares. It never sends, posts or publishes; a message you approve goes out from your next chat with Claude, or stays a text for you to copy when you prefer to send everything yourself. It runs while the Claude app is open and your computer is awake.
 - **A rules file in your words.** `BRAIN.md` holds how Claude works for you: prepare first, ask second, and never act on the list you set without your yes. The setup writes it from your answers. You can change it at any time.

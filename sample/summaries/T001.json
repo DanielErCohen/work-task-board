@@ -15,5 +15,14 @@
   "Numbers: 0.046 per message in the first offer, 0.045 for one year, 0.041 for two years.",
   "Background: Steve asked for at least two quotes on 2026-03-02."
  ],
+ "short": "Choose the SMS provider",
+ "actor": {
+  "kind": "person",
+  "who": "Steve Walker"
+ },
+ "size": "1h",
+ "blocks": [
+  "Steve Walker"
+ ],
  "notesHash": "7769f8c0ae21"
 }

@@ -29,7 +29,7 @@ Tool names differ by version of Claude Code. This file uses `Artifact`, `Artifac
    - **Board folder:** the folder on your computer that will hold your tasks and the board's files.
    - **Page:** your board as a private web page on claude.ai that only you can open. Claude calls such a page an artifact.
    - **Card:** one decision Claude has prepared for you, with a recommendation and two or three options.
-   - **Morning brief:** what the page shows at the top each day: reminders, your meetings, deadlines and three tasks to focus on.
+   - **Morning brief:** what the page shows at the top each day: reminders, one ranked list of what to do today, and your meetings.
    - **Connector:** a link that lets Claude read your calendar, mail or chat. You switch each one on yourself in the Claude desktop app (on 2026-11-20: Customize in the sidebar, then Connectors).
    - **Hourly job:** a prompt Claude Code runs by itself every hour (a scheduled task). It reads, files and prepares; it never sends anything. It runs while the Claude app is open and the computer is awake.
 4. In the working copy, read `README.md`, `docs/formats.md`, `board/brain-template.md` and `job/job-template.md`.
@@ -63,7 +63,7 @@ All 19, for the first sitting and for the later steps. Questions 18 and 19 came 
 **About you**
 
 1. **Name.** What is your full name, and what should Claude call you? When they give one name only, use it for both and do not ask again.
-2. **Language.** In which language should Claude talk to you and write the board? And the messages it drafts for other people: always in that language, or in the language you use with each person? The default is English for the board, and each draft in the language you use with its reader. Say that the page's own fixed labels (Now, The day, Deadlines, the status names) stay in English whatever the answer; the tasks, the cards and the morning brief follow the chosen language.
+2. **Language.** In which language should Claude talk to you and write the board? And the messages it drafts for other people: always in that language, or in the language you use with each person? The default is English for the board, and each draft in the language you use with its reader. Say that the page's own fixed labels (Today, ranked, The day, the status names) stay in English whatever the answer; the tasks, the cards and the morning brief follow the chosen language.
 3. **Notes folder.** Where on this computer do you keep your work notes? If you have no such folder, Claude creates one: a folder named `work-notes` in your Documents folder, unless you name another place. (Check the folder yourself: if it is a git repository, ask whether Claude may commit there, and whether it may also push. If it is a plain folder, do not ask about git.)
 4. **Purpose.** In one sentence, what do you want this board to do for you? When the answer names no purpose ("whatever", "not sure"), take the usual one and say it in one line.
 
@@ -166,6 +166,7 @@ The confirmed summary covers this step. Say in one line which folder you create;
      tools/preview.py         copy (only this one tool)
      state/setup.json         item 7
      state/confirm-queue/
+     state/projects.json      optional; groups the work areas into projects for the Projects tab
      state/sweep-sources.json only when mail or chat is swept (step 5)
      meetings/                unless question 10 named another folder for filed meeting notes
      .gitignore               only when the notes folder is a git repository
@@ -227,8 +228,8 @@ The confirmed summary covers this step too. Say in one line that you now write t
 
 1. `python3 board/sync_tasks.py export` in the board folder.
 2. With the `ArtifactData` tool, `batch`-set every file from `board/out/docs/` into the collection `tasks` (document id = the task ID), up to 50 per batch. Where the tool takes documents in the call and reads no files (`db_write`), read each file and pass its content as the document, path `tasks/<ID>`.
-3. When the sample was loaded: set each file in `state/confirm-queue/` into the collection `confirm` (document id = the file's `id`), and `state/brief-today.json` into collection `brief`, document `today`.
-4. When the calendar is on and the board does not hold the sample (which brings its own day), write today's brief once now, so the person sees their day on the first open. Read today's events from the calendar, keep the meetings that count (question 12, or its default), and write `state/brief-today.json` and the board document `brief/today` in the format of `docs/formats.md`: `dayDate` today, and one `people` entry per meeting as the `calendar` block of `job/job-template.md` describes it, with the three lists empty and `note` "not prepared yet". Leave `top` and `deadlines` out; the page fills them from the tasks. Then set the Calendar step to `done` in `state/setup.json`, with a `detail` that names the calendar. If the calendar cannot be read, say so, leave the Calendar step open and go on.
+3. When the sample was loaded: set each file in `state/confirm-queue/` into the collection `confirm` (document id = the file's `id`), and `state/brief-today.json` into collection `brief`, document `today`, and `state/projects.json` into collection `meta`, document `projects`.
+4. When the calendar is on and the board does not hold the sample (which brings its own day), write today's brief once now, so the person sees their day on the first open. Read today's events from the calendar, keep the meetings that count (question 12, or its default), and write `state/brief-today.json` and the board document `brief/today` in the format of `docs/formats.md`: `dayDate` today, and one `people` entry per meeting as the `calendar` block of `job/job-template.md` describes it, with the three lists empty and `note` "not prepared yet". Leave `ranked` out; until the morning run ranks the day, the page ranks the open tasks by due date and priority. Then set the Calendar step to `done` in `state/setup.json`, with a `detail` that names the calendar. If the calendar cannot be read, say so, leave the Calendar step open and go on.
 5. Set `state/setup.json`, without its `answers`, as document `state` of the collection `setup`.
 6. Ask the person to open the page and say what they see: it welcomes them by name, shows today's meetings when the calendar is on, and lists under Setup what is still open. Fix what is missing before going on. Also list the `tasks` collection and compare the count with the rows in `tasks.md`.
 
@@ -262,7 +263,7 @@ Check `BRAIN.md` first: no `{{` may be left. A `{{JOB_LOCATION}}` still there (t
 - What the person does next: open the page and allow Ask Claude when the page asks. With the hourly job on: answer the first cards, and say "I am closing the day" at the end of a day. With a job file and no schedule: say "run the board job" in a session opened in the board folder. With no job yet: the Hourly job step under Setup switches it on.
 - What is still open: the page's Setup button lists it, and each step there says how to finish it. Nothing in it has to be done today. A step that names a sentence is said to Claude in a session opened in the board folder: in the Claude desktop app, the Code tab, then + New, then that folder.
 - How to change the rules: tell Claude a preference and ask it to record it in `BRAIN.md`. The file can also be edited by hand.
-- Where the limits are, for a day that outgrows them: `pointsShown` in the page's config block (points shown per group in a meeting row, 5), the number of cards in Now (8, in the job file and `BRAIN.md`) and `max_items_per_sweep` in `state/sweep-sources.json` (12).
+- Where the limits are, for a day that outgrows them: `pointsShown` in the page's config block (points shown per group in a meeting row, 5), the length of Today, ranked (8 entries, in the job file) and `max_items_per_sweep` in `state/sweep-sources.json` (12).
 - That the working copy of the kit can be deleted.
 
 ## Later steps (the Setup button on the page)
@@ -297,8 +298,8 @@ The page lists what the first sitting left open. An open step is finished in one
 
 When the person has tried the board and wants to start for real, ask first, then:
 
-1. In the page's database, delete the sample documents: every document in `tasks`, `confirm` and `prep`, and `brief/today`.
-2. In the board folder, replace `tasks.md` with an empty table, and delete the files in `summaries/`, `state/confirm-queue/` and `state/brief-today.json`, and the two sample notes in `meetings/`.
+1. In the page's database, delete the sample documents: every document in `tasks`, `confirm`, `prep`, `remread`, `seen` and `rankfeedback`, and `brief/today` and `meta/projects`.
+2. In the board folder, replace `tasks.md` with an empty table, and delete the files in `summaries/`, `state/confirm-queue/`, `state/brief-today.json` and `state/projects.json`, and the two sample notes in `meetings/`.
 3. Continue from step 2 item 5 with their real tasks, then step 4.
 
 ## Rules for you during setup

@@ -12,5 +12,10 @@
   "Next: compare price, setup time and what each tool tracks.",
   "Scope: the booking funnel only; the product usage reports stay where they are."
  ],
+ "short": "Choose the analytics tool",
+ "actor": {
+  "kind": "claude"
+ },
+ "size": "1h",
  "notesHash": "bbae6781b07f"
 }

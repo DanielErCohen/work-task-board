@@ -1,6 +1,6 @@
 # Formats
 
-The four records the board is built from. Every example below is taken from `sample/`, which is invented; the longer ones are shortened.
+The records the board is built from. Every example below is taken from `sample/`, which is invented; the longer ones are shortened.
 
 ## Task row (`tasks.md`)
 
@@ -50,6 +50,10 @@ What the side panel shows above the updates log. Claude writes it from the task'
 | `decision.text` | One or two sentences. |
 | `decision.url` | An https link, `meeting:<note file name without .md>`, or empty. |
 | `details` | Two to six one-sentence bullets, each starting with `Next:`, `Open:`, `Waiting on:`, `People:`, `Scope:`, `Numbers:`, `Risk:` or `Background:`. |
+| `short` | The row title on the page, at most 40 characters, starting with a verb or a noun: "Choose the SMS provider". Longer is dropped by the export and the page shows the title. |
+| `actor` | Whose move it is, shown as a tag: `{"kind": "alone"}` (only you), `{"kind": "claude"}` (Claude can go on once you answer), `{"kind": "person", "who": "Full Name"}` (your answer unblocks them) or `{"kind": "waiting", "who": "Full Name"}` (you wait on them). Open tasks only. |
+| `size` | Claude's estimate of the time to finish: `15m`, `1h`, `half` (half a day) or `days`. Open tasks only. |
+| `blocks` | The full names of the people waiting on this task. The ranking reads it; the page does not show it. |
 | `notesHash` | Set by `sync_tasks.py stamp <ID>`. It records which notes the summary was written from; `sync_tasks.py stale` lists open tasks whose summary is missing or older than their notes. |
 
 Example:
@@ -60,6 +64,10 @@ Example:
  "description": "Run the usability test of the new booking flow with Erin Bennett. Done means the findings are in the research sheet and the top three problems have owners.",
  "decision": {"date": "2026-03-05", "kind": "decision", "source": "Weekly with Erin Bennett", "text": "The test happens on a morning with staging frozen.", "url": "meeting:2026-03-05_weekly-erin-megan"},
  "details": ["Open: which morning, and whether the clinic admin view is tested separately.", "People: Erin Bennett runs the test; Megan freezes staging."],
+ "short": "Usability test with Erin",
+ "actor": {"kind": "person", "who": "Erin Bennett"},
+ "size": "half",
+ "blocks": ["Erin Bennett"],
  "notesHash": "set by stamp"
 }
 ```
@@ -72,6 +80,8 @@ One prepared decision. The file name is the `id`.
 |---|---|
 | `id` | Lower-case words joined by hyphens, ending in the date. The same item keeps its id in every run. |
 | `title` | Plain words, no task ID. |
+| `short` | The row title in Today, ranked, at most 40 characters. Without it the page shortens `title`. |
+| `actor` | Whose move it is, as on a summary. Optional. |
 | `question` | What it is and what is left to decide. Two sentences at most. |
 | `recommendation` | What Claude would do and what confirming causes. |
 | `recAction` | `add`, `merge`, `covered`, `drop` or `answer`. A label for the job and the weekly review; the page does not read it. |
@@ -84,10 +94,9 @@ One prepared decision. The file name is the `id`.
 | `context` | One or two sentences placing the item in its day. Optional. |
 | `urgent` | `true` only for a deadline today. |
 | `dueBy`, `priority`, `urgencyNote` | The date a decision is needed, 1 to 3, and at most six words of reason. The page sorts open cards by `urgent`, `dueBy`, `priority`, then age. |
-| `slot` | Where the card sits on the page: `now`, `meeting` or `unblock`. Without it the page decides: a card whose `person` has a row that day goes to that row; an `urgent` card, or one whose `dueBy` has come, goes to Now; the rest go to Unblock others. |
-| `person` | The `name` of the brief entry the card belongs to, exactly as written there. Optional. |
-| `kind` | `approve` (one click decides), `send` (you send something yourself) or `think` (read or judge first). Shown as a tag. Optional. |
-| `unblocks` | Under ten words on what your answer starts. Shown on cards in Unblock others. Optional. |
+| `person` | The `name` of the brief entry the card belongs to, exactly as written there. The page links the card from that person's meeting row. Optional. |
+| `kind` | `approve` (one click decides), `send` (you send something yourself) or `think` (read or judge first). Shown inside the card. Optional. The page itself writes `kind: "task"` on the cards it makes for task rows; see below. |
+| `unblocks` | Under ten words on what your answer starts. Shown inside the card. Optional. |
 | `prepared` | What Claude checked, one line each. Shown under "What I checked". |
 | `visual` | A list of blocks; see below. |
 | `ready`, `needs` | 0 to 100, and the things only you can supply beyond picking an option. |
@@ -97,6 +106,10 @@ One prepared decision. The file name is the `id`.
 | `appliedAt`, `result` | Written by the job: when it applied the answer and one sentence on what changed. |
 | `createdAt`, `preparedAt`, `updatedAt` | UTC ISO times. |
 | `boardSync` | `pending` while the local file is newer than the board copy. Local file only. |
+
+Every open card is a row in Today, ranked: first in the order of `brief.ranked`, then the cards it does not name, sorted as above. A card stays in its row until it is answered.
+
+A task row in Today, ranked opens as a card too. When you answer it, the page writes a card with the id `tk-<dayDate>-<task ID>`, `kind: "task"`, `relatedTask` set, `meeting: "Today, ranked"` and one of four choices: `claude` (Claude does it: the job writes its work into the task as `Work for Claude:`), `me` (you do it today: the job adds your comment as a note), `done` (closes the task with your comment as the note) or `later` (it leaves today's list). The job applies it like any other card.
 
 Visual blocks, by `type`:
 
@@ -127,7 +140,7 @@ Example (the plain form; `sample/state/confirm-queue/` has one card for each of 
 
 ## Morning brief (`state/brief-today.json`, board document `brief/today`)
 
-Written by the first run of the day. The page shows it while its day (`dayDate`, or `date` when that is missing) is today or still to come; without a current brief it picks three tasks by due date and priority and lists the tasks due within seven days.
+Written by the first run of the day. The page shows it while its day (`dayDate`, or `date` when that is missing) is today or still to come; without a current brief it ranks up to five open tasks itself, by due date and then priority.
 
 | Field | Rule |
 |---|---|
@@ -136,11 +149,12 @@ Written by the first run of the day. The page shows it while its day (`dayDate`,
 | `dayDate` | `YYYY-MM-DD`, the day the meeting rows are for. Today on the morning run. |
 | `reminders` | Up to three one-sentence lines on what is specific to the day. Shown in a box above everything else. |
 | `note` | The first reminder, or empty. Shown when `reminders` is missing. |
-| `top` | Up to three of `{taskId, title, whyShort, nextShort, why, next}`. The page shows the three titles as its Focus line; the short and long pairs stay in the file for the job's report. |
+| `ranked` | Today, ranked, in order: `{ref, rank, rule, why}`. `ref` is `task:<ID>` or `card:<card id>`; `rule` names the ranking rule that placed it (Outside date, Someone waits, Project weight, Smaller first, Untouched); `why` is one sentence shown under the row title. At most eight entries. Open cards it does not name follow below it. |
+| `learned` | One sentence on what yesterday's reordering taught, or empty. Shown under the list heading. |
+| `top` | Read only when `ranked` is missing, as the first rows: up to three of `{taskId, title, why}`. Boards from before 1.2.0 still write it. |
 | `people` | The day's meetings in time order: `{name, meeting, start, end, when, with, note, met, owe, ask, decide}`. `start` and `end` are `HH:MM`. An entry whose three lists are empty shows as a plain row with `note` or "nothing prepared". `with` lists the full names of a group meeting. |
 | `people[].owe`, `ask`, `decide` | Lists of `{short, text, taskId, confirm}`. `short` is a label of three to eight words, `text` is one or two sentences, `confirm` is `true` when the item is an open To confirm card. |
 | `people[].met` | `true` after today's meeting with that person was filed; the page shows "Met", and open cards about that person leave the row. |
-| `deadlines` | Up to five outside dates: `{date, title, yours: [{text, taskId}], waiting: [{who, text, taskId}]}`. `yours` is what you must do for it, `waiting` what others owe. Without it the page lists the tasks due within seven days. |
 
 Example:
 
@@ -151,26 +165,39 @@ Example:
  "generatedAt": "2026-03-10T07:46:00Z",
  "reminders": ["The monthly metrics Steve Walker asked for are a day late; the weekly is at 14:00."],
  "note": "The weekly with Steve Walker is today at 14:00, and the monthly metrics he asked for are a day late.",
- "top": [
-  {"taskId": "T010", "title": "Prepare the monthly product metrics for Steve",
-   "whyShort": "A day late, weekly at 14:00", "nextShort": "Pull three figures; Claude drafts the page",
-   "why": "Steve Walker asked for the page before the weekly, which is today at 14:00, and the due date was 2026-03-09.",
-   "next": "Pull activation, retention and no-show rate from the analytics export; Claude can draft the page once you paste the three figures."}
+ "ranked": [
+  {"ref": "task:T010", "rank": 1, "rule": "Outside date", "why": "A day late; the weekly with Steve Walker is at 14:00."},
+  {"ref": "card:greg-open-items-message-2026-03-10", "rank": 2, "rule": "Someone waits", "why": "Greg Lewis's answers settle the contract term before 2026-03-11."}
  ],
+ "learned": "",
  "people": [
   {"name": "Erin Bennett", "meeting": "Design check-in, Erin and Megan", "start": "09:30", "end": "10:00", "when": "today, 09:30",
    "owe": [{"short": "Answer on the staging login", "text": "She reported the broken login on 2026-03-09 and has no reply yet.", "confirm": true}],
    "ask": [],
    "decide": [{"short": "Morning for the usability test", "text": "Three mornings are free on both calendars; the first is 2026-03-16.", "taskId": "T004", "confirm": true}]},
   {"name": "Josh Reed", "meeting": "Booking flow walk-through", "start": "11:00", "end": "11:30", "when": "today, 11:00", "owe": [], "ask": [], "decide": []}
- ],
- "deadlines": [
-  {"date": "2026-03-13", "title": "Online rescheduling launch",
-   "yours": [{"text": "Two test reschedules, one on a phone and one on a laptop", "taskId": "T002"}],
-   "waiting": [{"who": "Josh Reed", "text": "the default setting fix", "taskId": "T002"}]}
  ]
 }
 ```
+
+## Projects (`state/projects.json`, board document `meta/projects`)
+
+Optional. A task's category is its project. This file groups projects under umbrellas and gives each a status line for the Projects tab; without it the tab lists the categories of the open tasks.
+
+```json
+{
+ "umbrellas": ["Booking product", "Team"],
+ "projects": [
+  {"name": "delivery", "umbrella": "Booking product",
+   "status": "Online rescheduling launches on 2026-03-13; the reminder fix ships first.",
+   "milestone": {"date": "2026-03-13", "label": "Online rescheduling launch"}, "attention": ""}
+ ]
+}
+```
+
+- `name` is the category exactly as in `tasks.md`. `umbrellas` sets the order of the groups.
+- `status` is one sentence, `milestone` is the next dated step or `null`, and `attention` is one sentence when the project needs you, else empty. The page flags a project as needing attention on its own when a task is overdue or a milestone is past or at risk, and as cold when no open task was touched for 7 days.
+- The job writes the file's content to the board document whenever it changes.
 
 ## Setup document (`state/setup.json`, board document `setup/state`)
 
@@ -210,6 +237,12 @@ What the setup settled and what is still open. The page reads it for the welcome
 | `confirm` | The card `id` | The job (new and applied cards); the page (the answer). |
 | `brief` | `today` | The job, on the first run of the day. |
 | `prep` | `p-<hash>` | The page, when you tick a point in a meeting row as discussed. The task behind it does not change. |
+| `meta` | `projects` | The job, from `state/projects.json`. |
+| `remread` | The `dayDate` | The page, when you tick the reminders as read: `{dayDate, read, changedAt}`, `read` holding one short hash per reminder. A changed reminder shows as unread again. |
+| `seen` | The task ID | The page, when you open a task's side panel (at most once per ten minutes): `{taskId, at}`. The Projects tab counts it as a touch. |
+| `rankfeedback` | `rf-<dayDate>-<ref>-<time>` | The page, when you drag a row in Today, ranked: `{dayDate, ref, rankShown, rankTo, move: "drag", why: "", at}`. The morning run reads the day's moves to adjust the ranking. |
+
+In the side panel each field saves when you change it, and the page marks only that field in `editedFields`. A note added there with **Ask Claude** is saved as `YYYY-MM-DD <name> (for Claude): text`; the job reads it as work to do, writes the result into the task and leaves the note in place.
 
 A page edit reaches `tasks.md` through `sync_tasks.py import`. It applies only documents with `dirty: true`, and of those only the fields named in `editedFields`. So when the same task changed in both places, the page wins for the fields it changed and `tasks.md` keeps the rest, such as a note added in the meantime. A task created on the page whose ID was taken in `tasks.md` in the meantime is imported under the next free ID. Import prints the IDs to write back to the board ("clear dirty on"); the dirty mark stays until that write.
 

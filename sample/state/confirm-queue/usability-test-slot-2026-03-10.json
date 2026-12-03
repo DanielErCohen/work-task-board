@@ -8,6 +8,11 @@
  "result": "",
  "id": "usability-test-slot-2026-03-10",
  "title": "Pick the morning for the usability test with Erin Bennett",
+ "short": "Pick the usability test morning",
+ "actor": {
+  "kind": "person",
+  "who": "Erin Bennett"
+ },
  "question": "The test needs half a day with staging frozen. Three mornings are free on both calendars before the due date.",
  "recommendation": "Take the first slot: it leaves two working days to write up findings before the due date.",
  "recAction": "answer",
@@ -92,7 +97,6 @@
  ],
  "createdAt": "2026-03-10T07:46:00Z",
  "preparedAt": "2026-03-10T07:46:00Z",
- "slot": "meeting",
  "kind": "approve",
  "person": "Erin Bennett"
 }

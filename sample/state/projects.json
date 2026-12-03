@@ -1,0 +1,45 @@
+{
+ "umbrellas": [
+  "Booking product",
+  "Team"
+ ],
+ "projects": [
+  {
+   "name": "delivery",
+   "umbrella": "Booking product",
+   "status": "Online rescheduling launches on 2026-03-13; the reminder fix ships first.",
+   "milestone": {
+    "date": "2026-03-13",
+    "label": "Online rescheduling launch"
+   },
+   "attention": ""
+  },
+  {
+   "name": "discovery",
+   "umbrella": "Booking product",
+   "status": "The usability test of the booking flow waits on a morning with Erin Bennett.",
+   "milestone": {
+    "date": "2026-03-20",
+    "label": "Usability test done"
+   },
+   "attention": ""
+  },
+  {
+   "name": "roadmap",
+   "umbrella": "Booking product",
+   "status": "The SMS provider choice waits on Steve Walker's sign-off limit.",
+   "milestone": {
+    "date": "2026-03-31",
+    "label": "Current SMS contract ends"
+   },
+   "attention": ""
+  },
+  {
+   "name": "general",
+   "umbrella": "Team",
+   "status": "",
+   "milestone": null,
+   "attention": ""
+  }
+ ]
+}

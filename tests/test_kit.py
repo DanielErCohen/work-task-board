@@ -514,6 +514,106 @@ class PreviewHardeningTests(TempBoard):
             self.assertNotIn("(?<!", body)
 
 
+class RankedRowTests(TempBoard):
+    """Release 1.2.0: the fields Today, ranked reads, from the summaries through the export to the page."""
+
+    def export_doc(self, folder, tid):
+        r = run(SYNC, "export", cwd=folder)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return json.loads(read(folder / "board" / "out" / "docs" / (tid + ".json")))
+
+    def test_13_export_carries_short_actor_size_blocks(self):
+        folder = self.board()
+        doc = self.export_doc(folder, "T004")
+        self.assertEqual(doc["short"], "Usability test with Erin")
+        self.assertEqual(doc["actor"], {"kind": "person", "who": "Erin Bennett"})
+        self.assertEqual(doc["size"], "half")
+        self.assertEqual(doc["blocks"], ["Erin Bennett"])
+
+    def test_13_export_drops_values_that_break_their_rule(self):
+        folder = self.board()
+        path = folder / "summaries" / "T005.json"
+        s = json.loads(read(path))
+        s.update(short="x" * 41, actor={"kind": "person"}, size="a week", blocks="Erin Bennett")
+        write(path, json.dumps(s))
+        doc = self.export_doc(folder, "T005")
+        self.assertEqual((doc["short"], doc["actor"], doc["size"], doc["blocks"]), ("", None, "", []))
+        s.update(actor={"kind": "boss", "who": "Steve Walker"})
+        write(path, json.dumps(s))
+        self.assertIsNone(self.export_doc(folder, "T005")["actor"])
+
+    def test_13_export_caps_names_and_blocks(self):
+        folder = self.board()
+        path = folder / "summaries" / "T005.json"
+        s = json.loads(read(path))
+        s.update(actor={"kind": "waiting", "who": "N" * 81}, blocks=["B" * 81] + ["Person %d" % i for i in range(12)])
+        write(path, json.dumps(s))
+        doc = self.export_doc(folder, "T005")
+        self.assertIsNone(doc["actor"])                       # waiting needs a who; an over-long one is dropped
+        self.assertEqual(doc["blocks"], ["Person %d" % i for i in range(8)])
+        s.update(actor={"kind": "claude", "who": "N" * 81})
+        write(path, json.dumps(s))
+        self.assertEqual(self.export_doc(folder, "T005")["actor"], {"kind": "claude"})
+
+    def test_13_closed_task_carries_only_short(self):
+        folder = self.board()
+        doc = self.export_doc(folder, "T008")
+        self.assertNotIn(doc["status"], ("Not started", "In Progress"))
+        self.assertEqual(doc["short"], "Move release notes in-app")
+        self.assertEqual((doc["actor"], doc["size"], doc["blocks"]), (None, "", []))
+
+    def test_13_plan_reads_a_board_doc_without_the_new_fields_as_equal_defaults(self):
+        folder = self.board()
+        run(SYNC, "export", cwd=folder)
+        board_copy = self.tmp / "boardcopy"
+        shutil.copytree(str(folder / "board" / "out" / "docs"), str(board_copy))
+        for name in ("T009.json", "T004.json"):
+            doc = json.loads(read(board_copy / name))
+            for k in ("short", "actor", "size", "blocks"):
+                doc.pop(k, None)
+            write(board_copy / name, json.dumps(doc))
+        r = run(SYNC, "plan", board_copy, cwd=folder)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        changed = r.stdout.split("changed:", 1)[1].split("\n", 1)[0]
+        self.assertNotIn("T009", changed)   # no summary fields: the defaults match
+        self.assertIn("T004", changed)      # its summary has them: the board copy needs them
+
+    def test_13_sample_has_a_ranked_brief_short_titles_and_projects(self):
+        state = REPO / "sample" / "state"
+        brief = json.loads(read(state / "brief-today.json"))
+        self.assertNotIn("deadlines", brief)
+        refs = [x["ref"] for x in brief["ranked"]]
+        self.assertEqual(len(refs), len(set(refs)))
+        cards = {json.loads(read(p))["id"]: json.loads(read(p)) for p in (state / "confirm-queue").glob("*.json")}
+        for x in brief["ranked"]:
+            kind, ref = x["ref"].split(":", 1)
+            self.assertTrue(x["why"] and x["rule"], x)
+            if kind == "task":
+                self.assertTrue((REPO / "sample" / "summaries" / (ref + ".json")).is_file(), ref)
+            else:
+                self.assertEqual(cards[ref]["state"], "open", ref)
+        for c in cards.values():
+            if c["state"] == "open":
+                self.assertTrue(0 < len(c["short"]) <= 40, c["id"])
+                self.assertIn(c["actor"]["kind"], ("alone", "claude", "person", "waiting"), c["id"])
+        for p in (REPO / "sample" / "summaries").glob("T*.json"):
+            short = json.loads(read(p)).get("short", "")
+            self.assertLessEqual(len(short), 40, p.name)
+        projects = json.loads(read(state / "projects.json"))
+        cats = {l.split("|")[5].strip() for l in task_rows(REPO / "sample" / "tasks.md")}
+        for pj in projects["projects"]:
+            self.assertIn(pj["umbrella"], projects["umbrellas"])
+            self.assertIn(pj["name"], cats)
+
+    def test_13_preview_seeds_the_projects_document(self):
+        out = self.tmp / "site"
+        r = run(PREVIEW, "--no-serve", "--out", out, cwd=self.tmp)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        html = read(out / "index.html")
+        self.assertIn('"meta"', html)
+        self.assertIn("Booking product", html)
+
+
 class DocsTests(unittest.TestCase):
     def test_05_every_placeholder_is_named_in_setup(self):
         setup = read(REPO / "setup.md")

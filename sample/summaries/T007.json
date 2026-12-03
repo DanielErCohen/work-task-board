@@ -12,5 +12,10 @@
   "Next: restart on 2026-04-07, the due date.",
   "Background: a draft of the new wording exists in drafts/onboarding-checklist.md."
  ],
+ "short": "Rewrite the onboarding spec",
+ "actor": {
+  "kind": "alone"
+ },
+ "size": "days",
  "notesHash": "806eeba39c52"
 }

@@ -2,32 +2,6 @@
  "date": "2026-03-10",
  "generatedAt": "2026-03-10T07:46:00Z",
  "note": "The weekly with Steve Walker is today at 14:00, and the monthly metrics he asked for are a day late.",
- "top": [
-  {
-   "taskId": "T010",
-   "title": "Prepare the monthly product metrics for Steve",
-   "whyShort": "A day late, weekly at 14:00",
-   "nextShort": "Pull three figures; Claude drafts the page",
-   "why": "Steve Walker asked for the page before the weekly, which is today at 14:00, and the due date was 2026-03-09.",
-   "next": "Pull activation, retention and no-show rate from the analytics export; Claude can draft the page once you paste the three figures."
-  },
-  {
-   "taskId": "T003",
-   "title": "Fix reminder texts that go out an hour late after the clock change",
-   "whyShort": "Due tomorrow, costs missed appointments",
-   "nextShort": "Josh ships the fix; you test",
-   "why": "Each affected clinic loses about 3 appointments a week and the fix is due on 2026-03-11.",
-   "next": "Josh Reed ships the fix; you check the three clinic time zones in staging."
-  },
-  {
-   "taskId": "T002",
-   "title": "Launch online rescheduling",
-   "whyShort": "Critical, launch in three days",
-   "nextShort": "Default setting, then two test reschedules",
-   "why": "The launch is on 2026-03-13 and the default setting for new clinics still has rescheduling switched off.",
-   "next": "Josh Reed fixes the default; you test one reschedule on a phone and one on a laptop."
-  }
- ],
  "people": [
   {
    "name": "Erin Bennett",
@@ -113,40 +87,37 @@
   "The monthly metrics Steve Walker asked for are a day late; the weekly is at 14:00.",
   "Three meetings today; the morning after 11:30 is free."
  ],
- "deadlines": [
+ "ranked": [
   {
-   "date": "2026-03-11",
-   "title": "Reminder fix goes live",
-   "yours": [
-    {
-     "text": "Check the three clinic time zones in staging",
-     "taskId": "T003"
-    }
-   ],
-   "waiting": [
-    {
-     "who": "Josh Reed",
-     "text": "ships the fix",
-     "taskId": "T003"
-    }
-   ]
+   "ref": "task:T010",
+   "rank": 1,
+   "rule": "Outside date",
+   "why": "A day late; the weekly with Steve Walker is at 14:00."
   },
   {
-   "date": "2026-03-13",
-   "title": "Online rescheduling launch",
-   "yours": [
-    {
-     "text": "Two test reschedules, one on a phone and one on a laptop",
-     "taskId": "T002"
-    }
-   ],
-   "waiting": [
-    {
-     "who": "Josh Reed",
-     "text": "the default setting fix",
-     "taskId": "T002"
-    }
-   ]
+   "ref": "card:greg-open-items-message-2026-03-10",
+   "rank": 2,
+   "rule": "Someone waits",
+   "why": "Greg Lewis's answers settle the contract term before 2026-03-11."
+  },
+  {
+   "ref": "task:T003",
+   "rank": 3,
+   "rule": "Outside date",
+   "why": "Due tomorrow; each clinic misses about 3 appointments a week."
+  },
+  {
+   "ref": "card:usability-test-slot-2026-03-10",
+   "rank": 4,
+   "rule": "Someone waits",
+   "why": "Erin Bennett holds three mornings; you meet her at 09:30."
+  },
+  {
+   "ref": "task:T002",
+   "rank": 5,
+   "rule": "Project weight",
+   "why": "Critical launch on 2026-03-13."
   }
- ]
+ ],
+ "learned": ""
 }

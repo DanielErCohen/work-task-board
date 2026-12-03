@@ -12,5 +12,13 @@
   "Next: pull the three figures from the analytics export.",
   "People: Steve Walker reads it; Megan prepares it."
  ],
+ "short": "Monthly metrics for Steve",
+ "actor": {
+  "kind": "alone"
+ },
+ "size": "1h",
+ "blocks": [
+  "Steve Walker"
+ ],
  "notesHash": "11374e657389"
 }

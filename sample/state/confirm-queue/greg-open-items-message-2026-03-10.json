@@ -8,6 +8,11 @@
  "result": "",
  "id": "greg-open-items-message-2026-03-10",
  "title": "Approve and send: one message to Greg Lewis with everything open",
+ "short": "Message to Greg with everything open",
+ "actor": {
+  "kind": "person",
+  "who": "Greg Lewis"
+ },
  "question": "Two questions for Remindwell are open and both gate the decision. One message covers them.",
  "recommendation": "Send the draft as it is. After Approve and send, Claude mails it from your next chat session and notes the link on the provider task.",
  "recAction": "answer",
@@ -64,6 +69,5 @@
  ],
  "createdAt": "2026-03-10T07:46:00Z",
  "preparedAt": "2026-03-10T07:46:00Z",
- "slot": "now",
  "kind": "approve"
 }

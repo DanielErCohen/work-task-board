@@ -362,12 +362,44 @@ def export():
         doc["description"] = s.get("description", "")
         doc["decision"] = dec if dec.get("text") else None
         doc["details"] = s.get("details", [])
+        doc.update(row_fields(s, r["status"] in OPEN_STATUSES))
         doc["summaryStale"] = bool(s) and s.get("notesHash") != notes_hash(r["notes"])
         doc["dirty"] = False
         doc["editedFields"] = []
         doc["syncedAt"] = date.today().isoformat()
         write_atomic(OUT / f"{r['id']}.json", json.dumps(doc, ensure_ascii=False, indent=1).encode("utf-8"))
     print(f"exported {len(rows)} tasks to {OUT}")
+
+
+SIZES = ("15m", "1h", "half", "days")
+ACTORS = ("alone", "claude", "person", "waiting")
+NAME_MAX = 80     # a full name in `actor.who` or `blocks`; a longer one is left out
+BLOCKS_MAX = 8    # people listed in `blocks`
+
+
+def row_fields(s, is_open):
+    """The fields the page's Today, ranked rows and tags read from a summary: `short` (the row title, at most 40
+    characters), `actor` ({kind, who}: whose move it is), `size` (Claude's estimate of the time to finish) and
+    `blocks` (the full names of the people waiting on the task, for the ranking). A closed task carries only `short`.
+    A value that does not fit its rule is left out, so a typo never draws a wrong tag."""
+    short = " ".join(str(s.get("short") or "").split())
+    out = {"short": short if len(short) <= 40 else "", "actor": None, "size": "", "blocks": []}
+    if not is_open:
+        return out
+    a = s.get("actor")
+    if isinstance(a, dict) and a.get("kind") in ACTORS:
+        who = " ".join(str(a.get("who") or "").split())
+        if len(who) > NAME_MAX:
+            who = ""
+        if a["kind"] in ("alone", "claude") or who:
+            out["actor"] = {"kind": a["kind"], "who": who} if who else {"kind": a["kind"]}
+    if s.get("size") in SIZES:
+        out["size"] = s["size"]
+    b = s.get("blocks")
+    if isinstance(b, list):
+        names = [" ".join(x.split()) for x in b if isinstance(x, str) and x.strip()]
+        out["blocks"] = [x for x in names if len(x) <= NAME_MAX][:BLOCKS_MAX]
+    return out
 
 
 def cell(v):
@@ -551,7 +583,8 @@ def plan(src):
         if isinstance(d, dict):
             board[d.get("id", f.stem)] = d
     skip = {"syncedAt", "dirty", "editedFields"}
-    defaults = {"raci": "", "poc": "", "description": "", "decision": None, "details": [], "summaryStale": False}
+    defaults = {"raci": "", "poc": "", "description": "", "decision": None, "details": [], "summaryStale": False,
+                "short": "", "actor": None, "size": "", "blocks": []}
     new, changed = [], []
     for f in sorted(OUT.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8-sig"))

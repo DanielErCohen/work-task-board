@@ -12,5 +12,14 @@
   "Open: which morning, and whether the clinic admin view is tested separately.",
   "People: Erin Bennett runs the test; Megan freezes staging."
  ],
+ "short": "Usability test with Erin",
+ "actor": {
+  "kind": "person",
+  "who": "Erin Bennett"
+ },
+ "size": "half",
+ "blocks": [
+  "Erin Bennett"
+ ],
  "notesHash": "82b5f00562bb"
 }

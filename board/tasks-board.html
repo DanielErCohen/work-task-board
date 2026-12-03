@@ -50,6 +50,9 @@ window.BOARD_CONFIG = {
   --shadow-sm: 0 1px 2px rgba(var(--shadow-rgb), 0.06), 0 1px 1px rgba(var(--shadow-rgb), 0.04);
   --shadow-md: 0 6px 18px rgba(var(--shadow-rgb), 0.08), 0 2px 4px rgba(var(--shadow-rgb), 0.04);
   --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --rem-bg: #141C2D; --rem-fg: #FFFFFF;
+  --pj0: #1B4FA8; --pj0-bg: #E3EEFF; --pj1: #17795A; --pj1-bg: #DDF3EA; --pj2: #8A3A00; --pj2-bg: #FFE9D6;
+  --pj3: #6B2FB3; --pj3-bg: #F1E7FA; --pj4: #0E6D7A; --pj4-bg: #D9F2F4; --pj5: #6B5200; --pj5-bg: #FFF4CC;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -63,6 +66,9 @@ window.BOARD_CONFIG = {
     --warn: #F2C94C; --warn-bg: #3A3110; --warn-text: #F2D675; --warn-border: #6B5A1A;
     --bad: #F0637A; --bad-dark: #FF9AAA; --bad-bg: rgba(240, 99, 122, 0.16);
     --glass: rgba(255, 255, 255, 0.08); --scrim: rgba(0, 0, 0, 0.55); --shadow-rgb: 0, 0, 0;
+  --rem-bg: #2A3550; --rem-fg: #FFFFFF;
+  --pj0: #9CC0FF; --pj0-bg: #1B2A47; --pj1: #6EE0B4; --pj1-bg: #12352A; --pj2: #FFB27A; --pj2-bg: #3D2615;
+  --pj3: #D3B0FF; --pj3-bg: #2D2045; --pj4: #7AD6E5; --pj4-bg: #12333A; --pj5: #F2D675; --pj5-bg: #3A3110;
   }
 }
 :root[data-theme="dark"] {
@@ -75,6 +81,9 @@ window.BOARD_CONFIG = {
   --warn: #F2C94C; --warn-bg: #3A3110; --warn-text: #F2D675; --warn-border: #6B5A1A;
   --bad: #F0637A; --bad-dark: #FF9AAA; --bad-bg: rgba(240, 99, 122, 0.16);
   --glass: rgba(255, 255, 255, 0.08); --scrim: rgba(0, 0, 0, 0.55); --shadow-rgb: 0, 0, 0;
+  --rem-bg: #2A3550; --rem-fg: #FFFFFF;
+  --pj0: #9CC0FF; --pj0-bg: #1B2A47; --pj1: #6EE0B4; --pj1-bg: #12352A; --pj2: #FFB27A; --pj2-bg: #3D2615;
+  --pj3: #D3B0FF; --pj3-bg: #2D2045; --pj4: #7AD6E5; --pj4-bg: #12333A; --pj5: #F2D675; --pj5-bg: #3A3110;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.45; }
@@ -242,7 +251,25 @@ form.edit.inplace { border-top: 0; padding-top: 0; gap: 14px; }
 form.edit.inplace textarea { min-height: 300px; }
 .editbar { position: sticky; bottom: 0; background: var(--card); border-top: 1px solid var(--divider); padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); margin-bottom: calc(-24px - env(safe-area-inset-bottom, 0px)); z-index: 1; }
 .dr-head > div { flex: 1; }
-.dr-title-in { width: 100%; font: inherit; color: inherit; border: 1px solid var(--border); border-radius: var(--r-btn); padding: 5px 10px; background: var(--card); }
+.dr-title-in { font: inherit; width: 100%; border: 1px solid transparent; border-radius: var(--r-btn); padding: 2px 6px; margin-left: -6px; background: transparent; color: var(--text); }
+.dr-title-in:hover { border-color: var(--border); }
+.dr-title-in:focus { border-color: var(--primary); outline: none; background: var(--card); }
+/* Side panel fields save the moment they change; there is no Edit step. */
+.di.live { gap: 4px; justify-items: stretch; }
+.di.live select, .di.live input { font: inherit; font-size: 13.5px; font-weight: 500; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: var(--r-btn); padding: 5px 8px; min-width: 0; width: 100%; }
+.di.live select:hover, .di.live input:hover { border-color: var(--text-muted); }
+.di.live select:focus, .di.live input:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
+.psec h3 .autosave { margin-left: auto; font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.descin { width: 100%; font: inherit; font-size: 14px; border: 1px solid var(--border); border-radius: var(--r-btn); padding: 7px 10px; background: var(--card); color: var(--text); margin-top: 6px; resize: vertical; }
+.desced > summary { font-size: 13px; color: var(--text-muted); }
+.qnote { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-items: start; }
+.qnote textarea { font-size: 14px; border: 1px solid var(--border); border-radius: var(--r-btn); padding: 7px 10px; background: var(--card); color: var(--text); min-height: 36px; resize: vertical; line-height: 1.4; width: 100%; }
+.qnote .qbtns { display: inline-flex; gap: 6px; }
+.qnote .btn.small { margin-left: 0; padding: 7px 14px; }
+.qnote .msg { grid-column: 1 / -1; }
+.qnote .msg:empty { display: none; }
+@media (max-width: 420px) { .qnote { grid-template-columns: 1fr; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
 label input, label select, label textarea { font-size: 14px; font-weight: 400; color: var(--text); border: 1px solid var(--border); border-radius: var(--r-btn); padding: 8px 10px; background: var(--card); min-width: 0; width: 100%; }
@@ -252,28 +279,6 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
 .msg.err { color: var(--bad-dark); }
 .msg.ok { color: var(--good-dark); }
 
-.today { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); overflow: hidden; }
-.today > div { padding: 16px 20px; min-width: 0; display: grid; gap: 12px; align-content: start; }
-.today > div + div { border-left: 1px solid var(--divider); }
-@media (max-width: 860px) { .today { grid-template-columns: 1fr; } .today > div + div { border-left: 0; border-top: 1px solid var(--divider); } }
-.today h3 { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin: 0; }
-.top3 { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: t; }
-.top3 li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; counter-increment: t; }
-.top3 li::before { content: counter(t); font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--primary-dark); background: var(--primary-light); border-radius: var(--r-pill); width: 26px; height: 26px; display: grid; place-items: center; }
-.tt { border: 0; background: none; padding: 0; text-align: left; font-weight: 700; color: var(--text); text-decoration: underline; text-decoration-color: var(--divider); text-underline-offset: 3px; overflow-wrap: anywhere; }
-.tt:hover { text-decoration-color: var(--primary); }
-.tt[disabled] { text-decoration: none; cursor: default; }
-.top3 p { margin: 3px 0 0; color: var(--text-body); font-size: 14px; max-width: 64ch; overflow-wrap: anywhere; }
-.top3 p.nx { color: var(--text); }
-.duel { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
-.duel li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: baseline; }
-.duel .tt { font-weight: 400; text-decoration: none; }
-.duel .tt::after { content: "\00a0→"; color: var(--text-muted); }
-.duel .tt:hover { color: var(--primary-dark); }
-.duel .tt:hover::after { color: var(--primary-dark); }
-/* The day's reminder sits at the bottom of the Top three panel. */
-.today > div:first-child { grid-template-rows: auto 1fr auto; align-content: stretch; }
-.today > div:first-child > .top3 { align-self: start; }
 .remind { align-self: end; border-top: 1px solid var(--divider); padding-top: 10px; display: grid; gap: 3px; }
 .remind p { margin: 0; color: var(--text-body); font-size: 13.5px; overflow-wrap: anywhere; max-width: 72ch; }
 .remind .when { color: var(--text-muted); font-size: 12px; }
@@ -286,12 +291,6 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
 .cq-top a { color: var(--accent-dark); }
 .cq-top .unote { color: var(--text); font-weight: 600; }
 .cq-title { font-weight: 700; font-size: 16px; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
-.cq-fold > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: start; row-gap: 2px; }
-.cq-fold > summary::-webkit-details-marker { display: none; }
-.cq-fold > summary::before { content: ""; border-style: solid; border-width: 5.5px 0 5.5px 8px; border-color: transparent transparent transparent var(--text-muted); transition: transform .12s var(--ease-out); margin-top: 5px; justify-self: start; grid-row: span 2; }
-.cq-fold[open] > summary::before { transform: rotate(90deg); }
-.cq-fold > summary .cq-short { grid-column: 2; color: var(--text-muted); font-size: 13.5px; }
-.cq-fold[open] > summary .cq-short { display: none; }
 .cq-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; }
 .cq-ctx { margin: -4px 0 0; color: var(--text-muted); font-size: 13px; max-width: 76ch; overflow-wrap: anywhere; }
 .cq-q { margin: 0; color: var(--text-body); max-width: 72ch; overflow-wrap: anywhere; }
@@ -461,15 +460,20 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
 @media (min-width: 1400px) { body.has-drawer .wrap { margin-right: 520px; } }
 @media (prefers-reduced-motion: no-preference) { .drawer { animation: drawer-in .18s var(--ease-out); } @keyframes drawer-in { from { transform: translateX(24px); opacity: .6; } to { transform: none; opacity: 1; } } }
 
-/* Top of the page, in the order of the day: Now (date-gated cards), Unblock others (quick answers), The day
-   (one row per meeting), Deadlines (outside dates and what feeds them), Focus (the Top three as one line). */
+.tt { border: 0; background: none; padding: 0; text-align: left; font-weight: 700; color: var(--text); text-decoration: underline; text-decoration-color: var(--divider); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.tt:hover { text-decoration-color: var(--primary); }
+.tt[disabled] { text-decoration: none; cursor: default; }
+.duel { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.duel li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.duel .tt { font-weight: 400; text-decoration: none; }
+.duel .tt::after { content: "\00a0→"; color: var(--text-muted); }
+.duel .tt:hover { color: var(--primary-dark); }
+.duel .tt:hover::after { color: var(--primary-dark); }
+/* Top of the page: the reminders to read first, Today, ranked (one ordered list of tasks and cards, two lines a row),
+   The day (one row per meeting) and the Full queue, folded. */
 .topsecs { display: grid; gap: 20px; }
-#nowSec { scroll-margin-top: 12px; }
-.rem { background: var(--warn-bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; display: grid; gap: 3px; color: var(--text); font-size: 14px; }
-.rem p { margin: 0; max-width: 96ch; overflow-wrap: anywhere; }
-.rem ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
-.rem .ml { color: var(--warn-text); }
-.day, .dead { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
+#rankSec { scroll-margin-top: 12px; }
+.day { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
 .dempty { padding: 14px 20px; }
 .drow { border-top: 1px solid var(--divider); display: block; }
 .drow:first-child { border-top: 0; }
@@ -494,9 +498,6 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
 .dlg ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; color: var(--text-body); overflow-wrap: anywhere; }
 .dlg .tt { font-weight: 400; }
 .dlg li b { color: var(--text); font-weight: 600; }
-.focus { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 14px; color: var(--text-muted); }
-.focus .tt { font-weight: 600; }
-.focus .sep { color: var(--divider); }
 .qlist { list-style: none; margin: 0; padding: 12px 20px; display: grid; gap: 8px; font-size: 14px; }
 .qlist li { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 10px; align-items: baseline; }
 .qlist .tt { font-weight: 500; }
@@ -511,6 +512,121 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
 .foot { font-size: 13px; color: var(--text-muted); max-width: 70ch; }
 .foot code { font-family: var(--mono); font-size: 12px; }
 @media (prefers-reduced-motion: no-preference) { .detail { animation: in .16s var(--ease-out); } @keyframes in { from { transform: translateY(-3px); } to { transform: none; } } }
+
+/* Actor tag (whose move it is), size chip (time to finish) and project pill (one colour per name). */
+.act { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: var(--r-pill); white-space: nowrap; flex: none; line-height: 1.6; }
+.act-alone { background: var(--surface); color: var(--text-body); }
+.act-claude { background: var(--accent-light); color: var(--accent-dark); }
+.act-person { background: var(--primary-light); color: var(--primary-dark); }
+.act-waiting { background: var(--warn-bg); color: var(--warn-text); }
+.size { font-family: var(--mono); font-size: 11px; color: var(--text-muted); border: 1px solid var(--border); border-radius: var(--r-tag); padding: 0 5px; white-space: nowrap; flex: none; line-height: 1.6; }
+.cwait { font-size: 11px; font-weight: 600; color: var(--accent-dark); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }
+.proj { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: var(--r-pill); white-space: nowrap; flex: none; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.proj.pj0 { background: var(--pj0-bg); color: var(--pj0); } .proj.pj1 { background: var(--pj1-bg); color: var(--pj1); } .proj.pj2 { background: var(--pj2-bg); color: var(--pj2); }
+.proj.pj3 { background: var(--pj3-bg); color: var(--pj3); } .proj.pj4 { background: var(--pj4-bg); color: var(--pj4); } .proj.pj5 { background: var(--pj5-bg); color: var(--pj5); }
+/* In a task row of All tasks the tags flow inline with the title text. */
+.row .title { display: block; }
+.row .title > .act { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+.row .title > .size, .row .title > .cwait, .row .title > .dirty { display: inline-block; margin-left: 6px; vertical-align: 1px; }
+/* Today, ranked: a drag grip, a short title over one line of context, and the tags and date on the right. A row opens as a card. */
+.rk-list { list-style: none; margin: 0; padding: 0; }
+.rk { border-top: 1px solid var(--divider); min-width: 0; }
+.rk:first-child { border-top: 0; }
+.rkfold > summary { list-style: none; }
+.rkfold > summary::-webkit-details-marker { display: none; }
+.rkfold[open] > summary { background: var(--bg-warm); }
+.rkhead { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 10px 16px 10px 14px; cursor: pointer; }
+.rkhead:hover { background: var(--bg-warm); }
+.rkmain { display: grid; gap: 2px; min-width: 0; }
+.rkttl { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rksub { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rksub b { font-weight: 600; color: var(--text-body); }
+.rktags { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
+.rkdate { width: 82px; text-align: right; flex: none; }
+.rkdate .date.over { color: var(--bad-dark); font-weight: 500; }
+.rkdate .date.soon { color: var(--warn-text); }
+.rkgrip { width: 18px; height: 28px; display: grid; place-items: center; color: var(--text-muted); cursor: grab; touch-action: none; border-radius: var(--r-tag); opacity: .55; }
+.rkgrip:hover { opacity: 1; background: var(--surface); }
+.rkgrip svg { width: 10px; height: 16px; fill: currentColor; }
+.rk.dragging { opacity: .9; box-shadow: var(--shadow-md); background: var(--card); position: relative; z-index: 2; }
+.rk.dragging .rkgrip { cursor: grabbing; }
+body.rkdrag { user-select: none; cursor: grabbing; }
+.rkbody { padding: 0 16px 14px 46px; }
+.rkbody .cq-item { padding: 12px 0 0; border-top: 0; }
+.rklearn { margin: 0; font-size: 13.5px; color: var(--text-body); overflow-wrap: anywhere; }
+.rklearn .ml { margin-right: 6px; }
+.cq-body > .cq-title { margin-top: -2px; }
+.dlinks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.dlinks .tt { font-weight: 500; text-decoration-color: var(--divider); }
+@media (max-width: 700px) {
+  .rkhead { grid-template-columns: 18px minmax(0, 1fr); padding-inline: 10px 12px; align-items: start; }
+  .rktags { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }
+  .rkdate { width: auto; text-align: left; }
+  .rksub { white-space: normal; }
+  .rkbody { padding-inline: 12px; }
+}
+/* Reminders to read first: a dark block with "I have read them" until they are ticked, then one quiet line that
+   opens the list again. A reminder added after the tick shows on its own, marked New. */
+.remb { background: var(--rem-bg); color: var(--rem-fg); border-radius: var(--r-card); padding: 18px 22px; display: grid; gap: 12px; box-shadow: var(--shadow-md); }
+.remb .rh { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.remb .rh h2 { color: var(--rem-fg); font-size: 13px; letter-spacing: .08em; margin: 0; }
+.remb .rh .rd { font-size: 13px; color: rgba(255, 255, 255, .72); }
+.remb ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: r; }
+.remb li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 16px; line-height: 1.45; counter-increment: r; overflow-wrap: anywhere; }
+.remb li::before { content: counter(r); font-family: var(--mono); font-size: 12.5px; font-weight: 500; width: 24px; height: 24px; border-radius: var(--r-pill); display: grid; place-items: center; background: rgba(255, 255, 255, .18); color: var(--rem-fg); align-self: start; margin-top: 1px; }
+.remold > summary { cursor: pointer; font-size: 13px; color: rgba(255, 255, 255, .72); }
+.remold ol { margin-top: 8px; }
+.remold li { font-size: 14.5px; color: rgba(255, 255, 255, .7); }
+.remb .new { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #141C2D; background: var(--warn); border-radius: var(--r-tag); padding: 1px 6px; margin-right: 8px; vertical-align: 2px; }
+.remb .ract { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.remb .btn.primary { display: inline-flex; gap: 8px; align-items: center; padding: 10px 20px; background: var(--rem-fg); border-color: var(--rem-fg); color: var(--rem-bg); }
+.remb .btn.primary::before { content: ""; width: 16px; height: 16px; border: 2px solid var(--rem-bg); border-radius: 4px; box-sizing: border-box; }
+.remb .rmsg { font-size: 13px; color: rgba(255, 255, 255, .8); }
+.remb :focus-visible { outline-color: var(--rem-fg); }
+.remb h2:focus { outline: none; }
+.remr { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 0 16px; }
+.remr > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 9px 0; font-size: 13.5px; color: var(--text-muted); }
+.remr > summary::-webkit-details-marker { display: none; }
+.remr > summary::before { content: ""; width: 16px; height: 16px; border-radius: 4px; flex: none; background: var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat; }
+.remr > summary b { color: var(--text); font-weight: 600; }
+.remr > summary .rs2 { margin-left: auto; color: var(--accent-dark); text-decoration: underline; text-decoration-color: var(--divider); text-underline-offset: 3px; }
+.remr[open] > summary .rs2 { display: none; }
+.remr ol { margin: 0 0 6px; padding-left: 22px; display: grid; gap: 6px; font-size: 14.5px; color: var(--text-body); overflow-wrap: anywhere; }
+.remr .ract { padding: 4px 0 12px; }
+@media (max-width: 600px) { .remb { padding: 16px; } .remb li { font-size: 15px; } }
+/* Projects tab: an umbrella filter row, then one card per project, grouped by umbrella. */
+.ubar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ubar .chip[aria-pressed="false"] { text-decoration: none; }
+.pjgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.pjgrid > * { min-width: 0; }
+.pj { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.pj.hot { border-color: var(--primary); box-shadow: inset 4px 0 0 var(--primary); }
+.pjh { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: space-between; }
+.pjh h3 { overflow-wrap: anywhere; min-width: 0; margin: 0; font-size: 16.5px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; text-transform: none; }
+.pjh .pcount { white-space: nowrap; }
+.pjst { margin: 0; color: var(--text-body); font-size: 14px; overflow-wrap: anywhere; }
+.flags { display: flex; flex-wrap: wrap; gap: 6px; }
+.flag { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: var(--r-pill); white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.flag.over { background: var(--bad-bg); color: var(--bad-dark); }
+.flag.wait, .flag.cold { background: var(--surface); color: var(--text-body); }
+.flag.note { background: var(--primary-light); color: var(--primary-dark); }
+.pjms { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 10px; align-items: baseline; font-size: 13.5px; color: var(--text); }
+.pjms .ml { line-height: 1.6; }
+.pjms .mt { overflow-wrap: anywhere; }
+.pjms .date { margin-right: 6px; }
+.pjdec { border-left: 3px solid var(--accent); background: var(--accent-light); border-radius: 0 12px 12px 0; padding: 8px 12px; display: grid; gap: 3px; font-size: 13.5px; min-width: 0; }
+.pjdec .pjopen { margin-left: auto; padding: 0; font-size: 12px; }
+.pjdec .dh { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 12px; color: var(--text-body); }
+.pjdec .dh .sd { background: var(--glass); margin-right: 0; }
+.pjdec p { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.pjt { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; }
+.pjt li { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 8px; align-items: baseline; min-width: 0; }
+.pjt li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.pjt .tt { font-weight: 500; text-decoration-color: var(--divider); }
+.pjt .act { margin-right: 6px; vertical-align: 1px; }
+.pjt .date.none { color: var(--text-muted); }
+.pjf { display: flex; flex-wrap: wrap; gap: 4px 14px; border-top: 1px solid var(--divider); padding-top: 8px; }
+.pjf .linkbtn { padding: 0; }
 
 /* Welcome dialog (first open after the setup) and the Setup panel (a third mode of the side panel). */
 .wscrim { position: fixed; inset: 0; z-index: 60; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -556,34 +672,28 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     </div>
     <div class="top-actions">
       <button class="linkbtn" id="setupBtn" type="button" aria-haspopup="dialog" hidden>Setup <span class="n" id="setupN"></span></button>
+      <button class="linkbtn" type="button" data-gotab="projects">Projects</button>
       <button class="linkbtn" id="archBtn" type="button" aria-expanded="false" aria-controls="archiveSec"><span id="archLabel">Confirmed archive</span> <span class="n" id="archN"></span></button>
       <button class="btn primary" id="newBtn" type="button" hidden>New task</button>
     </div>
   </header>
+  <section id="nowNote" aria-label="Reminders" hidden></section>
+  <p class="sr-only" id="remLive" aria-live="polite"></p>
   <section class="group" id="archiveSec" aria-label="Confirmed archive" hidden>
     <h2>Confirmed archive <span class="n" id="archN2"></span></h2>
     <div class="cq arch" id="archiveList"></div>
   </section>
 
   <div class="topsecs" id="topSecs">
-  <section class="group" id="nowSec" aria-label="Now">
-    <h2>Now <span class="n" id="nowN"></span></h2>
-    <div id="nowNote"></div>
-    <div class="cq" id="nowList"><div class="cq-empty">Loading what is waiting for you…</div></div>
-  </section>
-  <section class="group" id="unblockSec" aria-label="Unblock others" hidden>
-    <h2>Unblock others <span class="n" id="unblockN"></span></h2>
-    <div class="cq" id="unblockList"></div>
+  <section class="group" id="rankSec" aria-label="Today, ranked">
+    <h2>Today, ranked <span class="n" id="rankN"></span></h2>
+    <p class="rklearn" id="rankLearn" hidden></p>
+    <ol class="cq rk-list" id="rankList"><li class="cq-empty">Loading what is waiting for you…</li></ol>
   </section>
   <section class="group" id="daySec" aria-label="The day">
     <h2>The day <span class="n" id="dayDate"></span></h2>
     <div class="day" id="dayBox"><p class="brief-note dempty">Loading the day…</p></div>
   </section>
-  <section class="group" id="deadSec" aria-label="Deadlines">
-    <h2>Deadlines</h2>
-    <div class="dead" id="deadBox"></div>
-  </section>
-  <p class="focus" id="focusLine"></p>
   <section class="group" id="confirmSec" aria-label="Full queue">
     <details class="tfold" id="queueFold" data-pk="queue">
       <summary><h2>Full queue <span class="n" id="confirmN"></span></h2></summary>
@@ -594,8 +704,10 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
 
   <div class="tabs" role="tablist" aria-label="Task views">
     <button type="button" class="tab" role="tab" data-tab="tasks" aria-selected="true">All tasks</button>
+    <button type="button" class="tab" role="tab" data-tab="projects" aria-selected="false">Projects <span class="n" id="projN"></span></button>
     <button type="button" class="tab" role="tab" data-tab="people" aria-selected="false">By person <span class="n" id="peopleN"></span></button>
   </div>
+  <div class="ubar chips" id="ubar" role="group" aria-label="Umbrellas shown" hidden></div>
 
   <section class="viewbar" id="viewbar" aria-label="Search and filters">
     <div class="searchrow">
@@ -687,14 +799,39 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
   const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
   const prepKey = (who, kind, x) => "p-" + hash([who, kind, x.taskId || "", x.short || x.text || ""].join("|"));
   const prepItems = new Map();
-  const tabFromHash = () => (location.hash === "#people" ? "people" : "tasks");
-  const state = { tab: tabFromHash(), brief: null, confirm: new Map(), pick: {}, cqOpen: {}, doneOpen: false, tasks: new Map(), prep: new Map(), person: null, view: load(), q: "", open: null, editing: null, canWrite: false, db: null, loaded: false, setup: null, setupSeen: false, setupOpen: false, setupEdit: new Set(), setupDraft: {}, setupDoneOpen: false };
+  const tabFromHash = () => (location.hash === "#people" ? "people" : location.hash === "#projects" ? "projects" : "tasks");
+  const state = { tab: tabFromHash(), brief: null, confirm: new Map(), pick: {}, cqOpen: {}, doneOpen: false, tasks: new Map(), prep: new Map(), person: null, view: { umb: "", ...load() }, q: "", open: null, editing: null, canWrite: false, db: null, loaded: false, setup: null, setupSeen: false, setupOpen: false, setupEdit: new Set(), setupDraft: {}, setupDoneOpen: false,
+    projects: null, rankLocal: null, remRead: new Map(), remMsg: "", seen: new Map() };
   const $ = (id) => document.getElementById(id);
   const localToday = () => { const d = new Date(), p2 = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
   let today = localToday();  // the viewer's own date, read again on every render of the top sections
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = (u) => { try { const x = new URL(String(u)); return /^https:\/\//.test(String(u)) && x.protocol === "https:" ? esc(x.href) : ""; } catch { return ""; } };  // the returned address is already escaped for use inside href="..."
   const catOf = (t) => t.category || "none";
+  // Projects: a task's category is its project. Board document meta/projects ({umbrellas, projects: [{name, umbrella,
+  // status, milestone, attention}]}) adds umbrellas and a status line; without it the categories of the open tasks stand in.
+  function projList() {
+    const m = state.projects, list = m && Array.isArray(m.projects) ? m.projects.filter((p) => p && p.name).map((p) => ({ name: String(p.name), umbrella: String(p.umbrella || "") })) : [];
+    if (list.length) return list;
+    return [...new Set([...state.tasks.values()].filter((t) => OPEN.includes(t.status)).map(catOf))].sort().map((name) => ({ name, umbrella: "" }));
+  }
+  const projNames = () => projList().map((p) => p.name);
+  function umbrellaGroups() {
+    const list = projList(), m = state.projects, order = [...(m && Array.isArray(m.umbrellas) ? m.umbrellas.map(String) : []), ...list.map((p) => p.umbrella)];
+    return [...new Set(order)].map((u) => ({ umbrella: u, projects: list.filter((p) => p.umbrella === u) })).filter((g) => g.projects.length);
+  }
+  // Actor tag: whose move the item is. Size chip: Claude's estimate of the time to finish. Missing values draw nothing.
+  const firstName = (w) => String(w || "").trim().split(/\s+/)[0] || "";
+  function actorTag(a) {
+    if (!a || typeof a !== "object") return "";
+    const f = firstName(a.who);
+    const label = { alone: "You alone", claude: "Unblocks Claude", person: f ? `Unblocks ${f}` : "", waiting: f ? `Waiting on ${f}` : "" }[a.kind];
+    return label ? `<span class="act act-${esc(a.kind)}"${a.who ? ` title="${esc(a.who)}"` : ""}>${esc(label)}</span>` : "";
+  }
+  const SIZE_LABEL = { "15m": "15 min", "1h": "1 h", half: "half day", days: "days" };
+  const sizeChip = (s) => (SIZE_LABEL[s] ? `<span class="size">${SIZE_LABEL[s]}</span>` : "");
+  // Project pill: one of six colours, picked from the name, so a project keeps its colour everywhere.
+  const projPill = (n) => { const k = String(n || "").trim(); if (!k || k === "none") return ""; const l = k[0].toUpperCase() + k.slice(1); let h = 0; for (const ch of k.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `<span class="proj pj${h % 6}" title="${esc(k)}">${esc(l)}</span>`; };
 
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
   const prettySlug = (slug) => {   // "2026-03-05_weekly-erin" -> "2026-03-05 · weekly erin"; the dashes after the date marker become spaces
@@ -790,8 +927,7 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     return `<details class="sec" ${isOpen ? "open" : ""}><summary><span class="st">${title}</span><span class="sp">${esc(first.slice(0, 170))}${first.length > 170 ? "…" : ""}</span></summary>${body}</details>`;
   }
 
-  // Today: up to three priorities from the morning brief (board document brief/today), plus what is due
-  // within seven days. Without a brief for today, the three are picked by due date and priority.
+  // The top of the page reads the morning brief (board document brief/today): its reminders, its ranked list and the day's meetings.
   const fmtDay = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   const daysTo = (iso) => Math.round((new Date(iso) - new Date(today)) / 864e5);
 
@@ -813,17 +949,40 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
   const dayOf = (b) => (b && isDay(b.dayDate) ? b.dayDate : today);
   // One row per meeting of the day, in time order. Rows are the brief's "people" blocks; "start" is the local time (HH:MM).
   const dayRows = () => { const b = briefNow(); return (b && Array.isArray(b.people) ? b.people.filter((p) => p && p.name) : []).slice().sort((x, y) => String(x.start || "99:99").padStart(5, "0").localeCompare(String(y.start || "99:99").padStart(5, "0"))); };
-  // Where an open card lives, in exactly one place: "now" (a date depends on it), the row of a meeting with its
-  // person, or "unblock" (a quick answer that starts someone else's work). The card's own "slot" wins when set.
-  function cardPlace(c) {
-    const row = c.person ? dayRows().find((r) => !r.met && (r.name === c.person || (Array.isArray(r.with) && r.with.includes(c.person)))) : null;
-    if (c.slot === "now") return { slot: "now" };
-    if (row && c.slot !== "unblock") return { slot: "meeting", row };
-    if (c.slot === "unblock") return { slot: "unblock" };
-    const d = isDay(c.dueBy) ? c.dueBy : "";
-    return { slot: c.urgent || (d && d <= dayOf(briefNow())) ? "now" : "unblock" };
+  // A meeting row of The day links to the open cards about its person; the cards themselves live in Today, ranked.
+  const cardRow = (c) => (c.person ? dayRows().find((r) => !r.met && (r.name === c.person || (Array.isArray(r.with) && r.with.includes(c.person)))) || null : null);
+  // Open cards, by urgency: flagged urgent, the nearest "decide by" date, priority (1 to 3), then the oldest. A task card
+  // (kind "task", written when a task row of Today, ranked is answered) is never an open card of its own.
+  const openCards = () => [...state.confirm.values()].filter((c) => (c.state || "open") === "open" && c.kind !== "task").sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || String(a.dueBy || "9").localeCompare(String(b.dueBy || "9")) || (Number(a.priority) || 2) - (Number(b.priority) || 2) || String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+  // Today, ranked: one list. First the brief's ranked entries ({ref: "task:T004" | "card:<id>", rank, rule, why}) in rank
+  // order, then every open card the brief does not rank, in urgency order. A closed task, a card that is no longer open
+  // and a task row answered today are left out. Without a ranked list (before the first morning run, or a brief from an
+  // older kit) the brief's top list (written by kits before 1.2.0) stands in, else up to five open tasks by date and priority.
+  function rankedItems() {
+    const b = briefNow(), day = dayOf(b), seen = new Set();
+    let src = b && Array.isArray(b.ranked) ? b.ranked : null;
+    if (!src) {
+      const top = b && Array.isArray(b.top) ? b.top.map((x) => x && x.taskId).filter(Boolean) : [];
+      const soon = (t) => (t.due && daysTo(t.due) <= 3 ? 0 : 1);
+      const order = (x, y) => soon(x) - soon(y) || (PRI[x.priority] ?? 9) - (PRI[y.priority] ?? 9) || (x.due || "9").localeCompare(y.due || "9");
+      const pick = top.length ? top : [...state.tasks.values()].filter((t) => OPEN.includes(t.status) && t.status !== ST_PARKED && raciOf(t).join("") !== "I").sort(order).slice(0, 5).map((t) => t.id);
+      src = pick.map((id, i) => ({ ref: "task:" + id, rank: i + 1 }));
+    }
+    const list = src.filter((r) => r && typeof r.ref === "string")
+      .map((r, i) => ({ r, i })).sort((x, y) => (Number(x.r.rank) || 999) - (Number(y.r.rank) || 999) || x.i - y.i)
+      .map(({ r }) => {
+        const ref = r.ref.trim(), m = ref.match(/^(task|card):(.+)$/);
+        if (!m || seen.has(ref)) return null;
+        if (m[1] === "task") { const t = state.tasks.get(m[2]), tk = state.confirm.get(`tk-${day}-${m[2]}`); if (!t || !OPEN.includes(t.status) || (tk && tk.state !== "open")) return null; seen.add(ref); return { ref, rule: S(r.rule), why: S(r.why), t }; }
+        const c = state.confirm.get(m[2]); if (!c || (c.state || "open") !== "open" || c.kind === "task") return null; seen.add(ref); return { ref, rule: S(r.rule), why: S(r.why), c };
+      }).filter(Boolean);
+    for (const c of openCards()) { const ref = "card:" + c.id; if (!seen.has(ref)) { seen.add(ref); list.push({ ref, rule: "", why: "", c }); } }
+    // A row dragged to a new place keeps that place for as long as this brief is the current one.
+    const key = b ? `${b.dayDate || b.date || ""}|${b.generatedAt || ""}` : "none|" + today;
+    if (!state.rankLocal || state.rankLocal.key !== key) state.rankLocal = { key, order: [] };
+    const ord = state.rankLocal.order, pos = (x) => { const k = ord.indexOf(x.ref); return k < 0 ? 1e6 : k; };
+    return ord.length ? list.map((x, i) => ({ x, i })).sort((a, b2) => pos(a.x) - pos(b2.x) || a.i - b2.i).map((y) => y.x) : list;
   }
-  const openCards = () => [...state.confirm.values()].filter((c) => (c.state || "open") === "open").sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || String(a.dueBy || "9").localeCompare(String(b.dueBy || "9")) || (Number(a.priority) || 2) - (Number(b.priority) || 2) || String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
   // A render never loses what is being typed in a card's comment box.
   const withDrafts = (fn) => {
     const drafts = {};
@@ -833,7 +992,7 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     Object.keys(drafts).forEach((k) => { const t = $(k); if (t && drafts[k]) t.value = drafts[k]; });
     if (focus && focus.startsWith("cq-comment-")) $(focus)?.focus({ preventScroll: true });
   };
-  // Both passes run inside one draft-keeping call, so a card that moves between Now, Unblock others and a meeting row keeps what is typed in it.
+  // Both passes run inside one draft-keeping call, so a card keeps what is typed in it when the list is redrawn.
   const renderTop = () => withDrafts(() => { today = localToday(); renderConfirmInner(); renderTodayInner(); });
   function renderToday() { renderTop(); }
   function renderTodayInner() {
@@ -842,16 +1001,13 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     const open = [...state.tasks.values()].filter((t) => OPEN.includes(t.status));
     const b = briefNow(), day = dayOf(b);
     $("dayDate").textContent = fmtDay(day);
-    const soon = (t) => (t.due && daysTo(t.due) <= 3 ? 0 : 1);
-    const rank = (x, y) => soon(x) - soon(y) || (PRI[x.priority] ?? 9) - (PRI[y.priority] ?? 9) || (x.due || "9").localeCompare(y.due || "9");
-    const top = b && Array.isArray(b.top) && b.top.length ? b.top.slice(0, 3) : open.filter((t) => t.status !== ST_PARKED).sort(rank).slice(0, 3).map((t) => ({ taskId: t.id, title: t.title }));
     if (b && pOpen.date !== day) pOpen = { date: day, map: {} };
     const waiting = openCards().length;
     const over = open.filter((t) => t.due && t.due < today).length, week = open.filter((t) => t.due && t.due >= today && daysTo(t.due) <= 7).length;
     $("topStats").innerHTML = [`<b>${waiting}</b> to confirm${waiting ? ' <button type="button" class="linkbtn" data-queue>full queue</button>' : ""}`, over ? `<b class="over">${over}</b> overdue` : "", `<b>${week}</b> due within seven days`, (STATUSES.includes("In Progress") ? `<b>${open.filter((t) => t.status === "In Progress").length}</b> in progress` : ""), `<b>${open.length}</b> open`].filter(Boolean).join('<span class="sep">·</span>');
 
-    // The day: one row per meeting. A row opens to the points to raise (you owe, ask, decide together) and to the
-    // open cards about that person. A ticked point was discussed and leaves the row.
+    // The day: one row per meeting. A row opens to the points to raise (you owe, ask, decide together) and to
+    // one-line links to the open cards about that person. A ticked point was discussed and leaves the row.
     const rows = dayRows();
     prepItems.clear();
     for (const p of rows) for (const [kind] of P_GROUPS) for (const x of Array.isArray(p[kind]) ? p[kind] : [])
@@ -874,10 +1030,10 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
         : `<p class="brief-note">${all.length ? "All discussed." : "Nothing found."}</p>`;
       return `<details class="parea" data-pk="${esc(k)}" ${pIs(k, true) ? "open" : ""}><summary>${label} <span class="n">${left.length}</span></summary>${body}</details>`;
     };
-    const cards = openCards().map((c) => ({ c, p: cardPlace(c) })).filter((x) => x.p.slot === "meeting");
+    const cards = openCards().map((c) => ({ c, row: cardRow(c) })).filter((x) => x.row);
     const info = rows.map((p) => ({
       p, total: P_GROUPS.reduce((n, [kind]) => n + (Array.isArray(p[kind]) ? p[kind].length : 0), 0),
-      left: P_GROUPS.reduce((n, [kind]) => n + leftOf(p, kind).length, 0), cards: cards.filter((x) => x.p.row === p).map((x) => x.c),
+      left: P_GROUPS.reduce((n, [kind]) => n + leftOf(p, kind).length, 0), cards: cards.filter((x) => x.row === p).map((x) => x.c),
     }));
     const firstOpen = info.findIndex((r) => !r.p.met && (r.left || r.cards.length));
     const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -889,28 +1045,8 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
       if (!total && !cs.length) return `<div class="drow plain">${time}<span class="dwho">${who}</span><span class="pcount">${esc(p.note || "nothing prepared")}</span></div>`;
       const count = left || cs.length ? [left ? plural(left, "point") : "", cs.length ? plural(cs.length, "card") : ""].filter(Boolean).join(" · ") : "all discussed";
       const foot = `<div class="pfoot">${done ? `<span>${done} discussed</span>` : ""}<button type="button" class="linkbtn" data-person="${esc(p.name)}">Full list in the side panel</button>${left && state.canWrite ? `<button type="button" class="linkbtn" data-tickall="${esc(p.name)}">Mark all discussed</button>` : ""}</div>`;
-      return `<details class="drow" data-pk="${esc(k)}" ${pIs(k, i === firstOpen) ? "open" : ""}><summary>${time}<span class="dwho">${who}</span><span class="pcount">${esc(count)}</span></summary><div class="dbody">${total ? `<div class="pcard">${P_GROUPS.map(([kind, label2]) => pCol(p, kind, label2)).join("")}</div>` : ""}${cs.length ? `<div class="cq dcards">${cs.map((c, j) => confirmItemHtml(c, j)).join("")}</div>` : ""}${total ? foot : ""}</div></details>`;
+      return `<details class="drow" data-pk="${esc(k)}" ${pIs(k, i === firstOpen) ? "open" : ""}><summary>${time}<span class="dwho">${who}</span><span class="pcount">${esc(count)}</span></summary><div class="dbody">${total ? `<div class="pcard">${P_GROUPS.map(([kind, label2]) => pCol(p, kind, label2)).join("")}</div>` : ""}${cs.length ? `<ul class="dlinks">${cs.map((c) => `<li><button type="button" class="tt" data-jump="${esc(c.id)}">Card: ${esc(c.short || c.title)}</button></li>`).join("")}</ul>` : ""}${total ? foot : ""}</div></details>`;
     }).join("") : (setupSteps().some((x) => S(x.id) === "job" && stepState(x) !== "done") ? '<p class="brief-note dempty">Your meetings appear here each day once the hourly job is on. <button type="button" class="linkbtn" data-opensetup>Open Setup</button></p>' : '<p class="brief-note dempty">No meetings are listed for this day yet. The first run of the day adds them from your calendar, when it is connected.</p>');
-
-    // Deadlines: outside dates with what feeds them, split into your move and waiting on others. Without a list
-    // from the brief, the tasks due within seven days stand in, each marked with whose move it is.
-    const dItem = (x) => { const has = x.taskId && state.tasks.has(x.taskId); return `<li>${x.who ? `<b>${esc(x.who)}</b> ` : ""}${has ? `<button type="button" class="tt" data-open="${esc(x.taskId)}">${esc(x.text)}</button>` : `<span>${esc(x.text)}</span>`}</li>`; };
-    const dClass = (d) => (d < today ? "over" : daysTo(d) <= 2 ? "soon" : "");
-    const arr = (x) => (Array.isArray(x) ? x : []);
-    const dl = b ? arr(b.deadlines).filter((d) => d && d.title && isDay(d.date)).sort((x, y) => x.date.localeCompare(y.date)) : [];
-    const dGroup = (label, items) => (items.length ? `<div><span class="ml">${label}</span><ul>${items.map(dItem).join("")}</ul></div>` : "");
-    let dead;
-    if (dl.length) dead = dl.map((d) => `<div class="dl"><div class="dlh"><span class="date due ${dClass(d.date)}">${esc(fmtDay(d.date))}</span><b>${esc(d.title)}</b></div><div class="dlg">${dGroup("Your move", arr(d.yours))}${dGroup("Waiting", arr(d.waiting))}</div></div>`).join("");
-    else {
-      const due = open.filter((t) => t.due && daysTo(t.due) <= 7).sort((x, y) => x.due.localeCompare(y.due)).slice(0, 10);
-      dead = due.map((t) => {
-        const pp = peopleOf(t), wait = pp.filter((x) => x.kind === "waiting").map((x) => x.name);
-        const yours = t.status !== "Pending others" && (!wait.length || pp.some((x) => x.kind === "owe"));
-        return `<div class="dl"><div class="dlh"><span class="date due ${dClass(t.due)}">${esc(fmtDay(t.due))}</span></div><div class="dlg">${dGroup(yours ? "Your move" : "Waiting", [{ text: t.title, taskId: t.id, who: yours ? "" : wait.join(", ") }])}</div></div>`;
-      }).join("") || '<p class="brief-note dempty">Nothing is due in the next seven days.</p>';
-    }
-    $("deadBox").innerHTML = dead;
-    $("focusLine").innerHTML = top.length ? `<span class="ml">Focus</span>${top.map((x) => { const t = state.tasks.get(x.taskId); return `<button type="button" class="tt" ${t ? `data-open="${esc(x.taskId)}"` : "disabled"}>${esc(x.title || t?.title || x.taskId)}</button>`; }).join('<span class="sep">·</span>')}` : "";
   }
 
   // To confirm: task candidates the transcript run found in meetings. Each waits for an answer
@@ -982,12 +1118,12 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
       ? `<div class="cq-ans"><b>${esc(ANS_LABEL[c.answer] || "Answered")}${chosen ? `: ${esc(chosen)}` : ""}</b>${c.comment ? `<span>${esc(c.comment)}</span>` : ""}<span class="muted">Applied to tasks.md on the next run.</span>${state.canWrite ? `<button type="button" class="linkbtn" data-undo="${id}">Undo</button>` : ""}</div>`
       : state.canWrite ? `${pick}<label>Comment (optional; on its own it asks for something else)<textarea id="cq-comment-${id}" placeholder="Add a note to your choice, or say what should happen instead.">${esc(c.comment || "")}</textarea></label>
         <div class="actions"><button type="button" class="btn primary" data-send="${id}">Send</button><span class="msg" id="cq-msg-${id}"></span></div>` : "";
-    // Each card folds to its urgency line, its title and the recommended option; cards start folded.
-    const recOpt = opts.find((o) => o.recommended);
-    const isOpen = c.id in state.cqOpen ? state.cqOpen[c.id] : !!o.open || !!picked;
-    const short = [recOpt ? `Recommended: ${recOpt.label}` : "", c.unblocks ? `Unblocks: ${c.unblocks}` : ""].filter(Boolean).join(" · ");
-    return `<article class="cq-item" data-cq="${id}">${top}<details class="cq-fold" data-cqf="${id}" ${isOpen ? "open" : ""}><summary><h3 class="cq-title">${esc(c.title)}</h3>${short ? `<span class="cq-short">${esc(short)}</span>` : ""}</summary><div class="cq-body">${c.unblocks ? `<p class="cq-ctx">Unblocks: ${esc(c.unblocks)}</p>` : ""}${ctxLine}${c.question ? `<p class="cq-q">${esc(c.question)}</p>` : ""}${vis}${chk}${ready}${rec}${body}</div></details></article>`;
+    // Every card sits in a row of Today, ranked; the row is the fold, so the card shows open, with its full title when the row shows a short one.
+    const fullTitle = (c.short && c.short !== c.title) || o.withTitle ? `<h3 class="cq-title">${esc(c.title)}</h3>` : "";
+    const inner = `${fullTitle}${top}${c.unblocks ? `<p class="cq-ctx">Unblocks: ${esc(c.unblocks)}</p>` : ""}${ctxLine}${c.question ? `<p class="cq-q">${esc(c.question)}</p>` : ""}${vis}${chk}${ready}${rec}${body}`;
+    return `<article class="cq-item" data-cq="${id}"><div class="cq-body">${inner}</div></article>`;
   }
+  const dueTag = (d) => (isDay(d) ? `<span class="date ${d < today ? "over" : daysTo(d) <= 1 ? "soon" : ""}">${esc(fmtDay(d))}</span>` : "");
 
   // Decided items leave the list: today's go into a folded "Today's confirmed", earlier days into the archive.
   const localDay = (iso) => { const d = new Date(iso || ""); return isNaN(d) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -999,29 +1135,18 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
   function renderConfirmInner() {
     const all = [...state.confirm.values()];
     const todayLocal = today;
-    // Open cards are ordered by urgency: flagged urgent, then the nearest "decide by" date, then priority (1 to 3), then the oldest first.
-    const placed = openCards().map((c) => ({ c, p: cardPlace(c) }));
-    const now = placed.filter((x) => x.p.slot === "now").map((x) => x.c), unb = placed.filter((x) => x.p.slot === "unblock").map((x) => x.c);
+    const ranked = rankedItems(), place = new Map(ranked.map((x, i) => [x.c ? x.c.id : "", i + 1]));
+    const placed = openCards();
     const decided = all.filter((c) => c.state === "answered" || c.state === "applied").sort((a, b) => decidedAt(b).localeCompare(decidedAt(a)));
     const doneToday = decided.filter((c) => decidedDay(c) === todayLocal);
     const older = decided.filter((c) => decidedDay(c) !== todayLocal);
     $("confirmN").textContent = placed.length || "";
-    $("nowN").textContent = now.length || "";
-    $("unblockN").textContent = unb.length || "";
-    // The reminder: what is specific to the day, above everything else.
-    const b = briefNow();
-    const notes = b ? (Array.isArray(b.reminders) && b.reminders.length ? b.reminders.slice(0, 3) : b.note ? [b.note] : []) : [];
-    $("nowNote").innerHTML = notes.length ? `<div class="rem"><span class="ml">Reminder</span>${notes.length > 1 ? `<ul>${notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p>${esc(notes[0])}</p>`}</div>` : "";
-    $("nowList").innerHTML = now.length
-      ? now.map((c, i) => confirmItemHtml(c, i)).join("")
-      : '<div class="cq-empty"><b>Nothing depends on you today.</b> A card that a date depends on appears here.</div>';
-    $("unblockSec").hidden = !unb.length;
-    $("unblockList").innerHTML = unb.map((c, i) => confirmItemHtml(c, i)).join("");
-    // Full queue: every open card in one list, each with the place it sits in; a click goes to the card.
-    const where = (x) => (x.p.slot === "now" ? "Now" : x.p.slot === "unblock" ? "Unblock others" : [x.p.row.start, x.p.row.name].filter(Boolean).join(" "));
+    renderReminders();
+    renderRanked(ranked, briefNow());
+    // Full queue: every open card in one list, with its place in Today, ranked; a click goes to the card.
     const fold = $("queueFold"), wantOpen = pIs("queue", false);
     if (fold.open !== wantOpen) fold.open = wantOpen;
-    $("confirmList").innerHTML = (placed.length ? `<ul class="qlist">${placed.map((x) => `<li><span class="cat">${esc(where(x))}</span><button type="button" class="tt" data-jump="${esc(x.c.id)}">${esc(x.c.title)}</button></li>`).join("")}</ul>`
+    $("confirmList").innerHTML = (placed.length ? `<ul class="qlist">${placed.map((c) => `<li><span class="cat">${place.has(c.id) ? "Row " + place.get(c.id) : "Today, ranked"}</span><button type="button" class="tt" data-jump="${esc(c.id)}">${esc(c.title)}</button></li>`).join("")}</ul>`
       : '<div class="cq-empty"><b>Nothing to confirm.</b> Task candidates appear here within the hour, each with a recommendation.</div>')
       + (doneToday.length ? `<details class="more cq-done" id="doneToday" ${state.doneOpen ? "open" : ""}><summary>Today’s confirmed <span class="n">${doneToday.length}</span></summary><ul>${doneToday.map(doneRow).join("")}</ul></details>` : "");
     $("doneToday")?.addEventListener("toggle", (e) => { state.doneOpen = e.target.open; });
@@ -1032,8 +1157,186 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     $("archiveList").innerHTML = older.length
       ? days.map((d) => `<div><h3>${esc(d ? fmtDay(d) : "No date")}</h3><ul>${older.filter((c) => decidedDay(c) === d).map(doneRow).join("")}</ul></div>`).join("")
       : '<p class="brief-note">Nothing here yet. Decisions move here the day after you make them.</p>';
-    // After an answer is sent, bring the top of Now back into view so the next card is in front.
-    if (state.cqJump) { state.cqJump = false; requestAnimationFrame(() => $("nowSec").scrollIntoView({ block: "start", behavior: "smooth" })); }
+    // After an answer is sent, bring the top of the list back into view so the next row is in front.
+    if (state.cqJump) { state.cqJump = false; requestAnimationFrame(() => $("rankSec").scrollIntoView({ block: "start", behavior: "smooth" })); }
+  }
+
+  // Reminders: brief.reminders (or brief.note), up to three, the first thing on the page. "I have read them" saves the
+  // read reminders in board document remread/<dayDate> ({dayDate, read: [reminder hashes], changedAt}) and in this
+  // browser; the newer of the two records counts. Each reminder is tracked by its own text, so one added later in the
+  // day is unread on its own and opens the block again, marked New. "Mark as unread" empties the record.
+  const REM_KEY = STORE_KEY + ":remread";
+  let remLocal = (() => { try { return JSON.parse(localStorage.getItem(REM_KEY) || "{}") || {}; } catch { return {}; } })();
+  const remHash = (x) => "r" + hash(String(x).replace(/\s+/g, " ").trim().toLowerCase());
+  const remNotes = (b) => (b ? (Array.isArray(b.reminders) && b.reminders.length ? b.reminders.slice(0, 3) : b.note ? [b.note] : []) : []).map(S).filter(Boolean);
+  function remRec(day) {
+    const d = state.remRead.get(day), l = remLocal[day];
+    const ok = (r) => r && Array.isArray(r.read);
+    if (!ok(d)) return ok(l) ? l : null;
+    if (!ok(l)) return d;
+    return String(l.changedAt || "") > String(d.changedAt || "") ? l : d;
+  }
+  const hhmm = (iso) => { const d = new Date(iso || ""); return isNaN(d) ? "" : `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  function renderReminders() {
+    const b = briefNow(), box = $("nowNote"), notes = remNotes(b);
+    box.hidden = !notes.length;
+    if (!notes.length) { box.innerHTML = ""; box.dataset.html = ""; return; }
+    const day = dayOf(b), rec = remRec(day), seen = new Set(rec ? rec.read : []);
+    const items = notes.map((t) => ({ t, read: seen.has(remHash(t)) })), unread = items.filter((x) => !x.read);
+    const n = items.length, some = unread.length && unread.length < n, word = n === 1 ? "reminder" : "reminders";
+    let html;
+    if (unread.length) {
+      html = `<div class="remb" role="region" aria-labelledby="remH"><div class="rh"><h2 id="remH" tabindex="-1">Read first: ${some ? `${unread.length} new ${unread.length === 1 ? "reminder" : "reminders"}` : `${n} ${word}`}</h2><span class="rd">for ${esc(fmtDay(day))}</span></div>`
+        + `<ol>${unread.map((x) => `<li><span>${some ? '<span class="new">New</span>' : ""}${esc(x.t)}</span></li>`).join("")}</ol>`
+        + (some ? `<details class="remold"><summary>${n - unread.length} read earlier</summary><ol>${items.filter((x) => x.read).map((x) => `<li><span>${esc(x.t)}</span></li>`).join("")}</ol></details>` : "")
+        + `<div class="ract"><button type="button" class="btn primary" data-remread>I have read ${unread.length === 1 ? "it" : "them"}</button><span class="rmsg" id="remMsg">${esc(state.remMsg || "")}</span></div></div>`;
+    } else {
+      const at = hhmm(rec && rec.changedAt);
+      html = `<details class="remr" data-pk="remr" ${pIs("remr", false) ? "open" : ""}><summary><b>${n} ${word} read</b>${at ? `<span>at ${esc(at)}</span>` : ""}<span class="rs2">Show</span></summary>`
+        + `<ol>${items.map((x) => `<li>${esc(x.t)}</li>`).join("")}</ol>`
+        + `<div class="ract">${state.remMsg ? `<span class="msg">${esc(state.remMsg)}</span> ` : ""}<button type="button" class="linkbtn" data-remunread>Mark as unread</button></div></details>`;
+    }
+    // The board's echo of a tick renders the same markup: leave the block alone so focus and the fold stay put.
+    if (box.dataset.html === html) return;
+    const had = box.contains(document.activeElement), wasOpen = !!box.querySelector("details.remr[open]");
+    box.dataset.html = html; box.innerHTML = html;
+    if (wasOpen) { const d = box.querySelector("details.remr"); if (d) d.open = true; }
+    if (had) (box.querySelector("details.remr > summary") || $("remH"))?.focus({ preventScroll: true });
+  }
+  async function remMark(on) {
+    const b = briefNow(), notes = remNotes(b);
+    if (!notes.length) return;
+    const day = dayOf(b), prev = remRec(day), changedAt = new Date().toISOString();
+    const rec = { dayDate: day, read: on ? [...new Set([...(prev ? prev.read : []), ...notes.map(remHash)])] : [], changedAt };
+    remLocal[day] = rec;
+    Object.keys(remLocal).filter((k) => daysTo(k) < -7).forEach((k) => delete remLocal[k]);
+    try { localStorage.setItem(REM_KEY, JSON.stringify(remLocal)); } catch {}
+    state.remMsg = ""; renderTop();
+    // Keyboard focus follows the block: the folded line after a tick, the dark block's heading after "Mark as unread".
+    (on ? document.querySelector("#nowNote details.remr > summary") : $("remH"))?.focus({ preventScroll: true });
+    $("remLive").textContent = on ? "Reminders marked as read." : "Reminders marked as unread.";
+    if (!state.db || !state.canWrite) return;
+    try { await state.db.doc("remread/" + day).set(rec); }
+    catch (err) { state.remMsg = err?.code === "invalid_argument" ? "Saved in this browser only: this view cannot edit the board." : "Saved in this browser only: the board did not save it."; renderTop(); $("remLive").textContent = state.remMsg; }
+  }
+
+  // Project of a card: its related task's category, else its own lane.
+  const cardProj = (c) => { const t = c.relatedTask && state.tasks.get(c.relatedTask); return t ? catOf(t) : c.lane || ""; };
+  // Drag to reorder: the grip moves a row anywhere in the list (with the mouse, a finger, or the arrow keys on a
+  // focused grip). The new order holds for this brief, and each move is a rankfeedback document the morning run reads.
+  async function rankMoved(ref, from, to) {
+    const b = briefNow(), dayDate = (b && (b.dayDate || b.date)) || today, at = new Date().toISOString();
+    const id = `rf-${dayDate}-${ref.replace(/[^A-Za-z0-9_-]+/g, "_")}-${Date.now()}`;
+    if (!state.db || !state.canWrite) return;
+    try { await state.db.doc("rankfeedback/" + id).set({ dayDate, ref, rankShown: from + 1, rankTo: to + 1, move: "drag", why: "", at }); } catch {}
+  }
+  let rkDrag = null;
+  document.addEventListener("pointerdown", (e) => {
+    const g = e.target.closest?.(".rkgrip"); if (!g || !state.canWrite) return;
+    // Only the main button of the first pointer drags: a right-click or a second finger never starts or replaces one.
+    if (e.button !== 0 || !e.isPrimary || rkDrag) return;
+    e.preventDefault();
+    const li = g.closest("li.rk"), list = $("rankList");
+    rkDrag = { li, list, ref: li.dataset.rank, from: [...list.querySelectorAll(":scope > li.rk")].indexOf(li), id: e.pointerId };
+    li.classList.add("dragging"); document.body.classList.add("rkdrag");
+    try { g.setPointerCapture(e.pointerId); } catch {}
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!rkDrag || e.pointerId !== rkDrag.id) return;
+    const d = rkDrag, sibs = [...d.list.querySelectorAll(":scope > li.rk")].filter((x) => x !== d.li);
+    const before = sibs.find((x) => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    if (before) { if (before !== d.li.nextElementSibling) d.list.insertBefore(d.li, before); }
+    else if (d.list.lastElementChild !== d.li) d.list.appendChild(d.li);
+    if (e.clientY < 60) window.scrollBy(0, -14); else if (e.clientY > window.innerHeight - 60) window.scrollBy(0, 14);
+  });
+  // A cancelled drag (the browser took the pointer, capture was lost, or Escape) puts the rows back and writes nothing.
+  const rkCancel = () => {
+    if (!rkDrag) return;
+    const d = rkDrag; rkDrag = null; d.li.classList.remove("dragging"); document.body.classList.remove("rkdrag");
+    renderTop();
+  };
+  const rkDrop = (e) => {
+    if (!rkDrag || e.pointerId !== rkDrag.id) return;
+    const d = rkDrag; rkDrag = null; d.li.classList.remove("dragging"); document.body.classList.remove("rkdrag");
+    const order = [...d.list.querySelectorAll(":scope > li.rk")].map((x) => x.dataset.rank), to = order.indexOf(d.ref);
+    if (to === d.from || to < 0) { renderTop(); return; }
+    if (state.rankLocal) state.rankLocal.order = order;
+    renderTop();
+    rankMoved(d.ref, d.from, to);
+  };
+  document.addEventListener("pointerup", rkDrop);
+  document.addEventListener("pointercancel", (e) => { if (rkDrag && e.pointerId === rkDrag.id) rkCancel(); });
+  // Moving the row in the list also drops the capture, so a drag whose row is still on the page and whose button is
+  // still down takes it back; any other loss of capture cancels. After a normal pointerup rkDrop has cleared the drag.
+  document.addEventListener("lostpointercapture", (e) => {
+    if (!rkDrag || e.pointerId !== rkDrag.id) return;
+    const g = rkDrag.li.isConnected && rkDrag.li.querySelector(".rkgrip");
+    if (g && e.buttons & 1) { try { g.setPointerCapture(e.pointerId); return; } catch {} }
+    rkCancel();
+  }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && rkDrag) { e.preventDefault(); rkCancel(); } });
+  document.addEventListener("keydown", (e) => {
+    const g = e.target.closest?.(".rkgrip");
+    if (!g || !state.canWrite || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    const order = rankedItems().map((x) => x.ref), ref = g.closest("li.rk").dataset.rank, k = order.indexOf(ref), j = e.key === "ArrowUp" ? k - 1 : k + 1;
+    if (k < 0 || j < 0 || j >= order.length) return;
+    [order[k], order[j]] = [order[j], order[k]];
+    state.rankLocal.order = order;
+    renderTop();
+    [...document.querySelectorAll("#rankList .rkgrip")].find((x) => x.closest("li.rk").dataset.rank === ref)?.focus();
+    rankMoved(ref, k, j);
+  });
+  // The first sentence of a text, for the line under a row's title.
+  const firstOf = (v) => { const x = S(v), m = x.match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : x; };
+  function renderRanked(items, b) {
+    if (rkDrag) return;
+    const learned = b && typeof b.learned === "string" ? b.learned.trim() : "";
+    $("rankN").textContent = items.length || "";
+    $("rankLearn").hidden = !items.length || !learned;
+    $("rankLearn").innerHTML = learned ? `<span class="ml">Learned</span>${esc(learned)}` : "";
+    if (!state.loaded) return;
+    if (!items.length) { $("rankList").innerHTML = '<li class="cq-empty"><b>Nothing is waiting for you.</b> The morning run ranks the day\'s tasks and cards here.</li>'; return; }
+    $("rankList").innerHTML = items.map((x, i) => {
+      const grip = state.canWrite ? `<span class="rkgrip" role="button" tabindex="0" aria-label="Move row ${i + 1}: drag, or use the up and down arrow keys" title="Drag to reorder"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></span>` : "<span></span>";
+      // Line one: the short title (at most 40 characters), else the title. Line two: the rule and reason the brief
+      // gives, else the full title, else the first sentence of the description or the card's context.
+      const full = x.t ? x.t.title : x.c.title, ttl = x.t ? x.t.short || x.t.title : x.c.short || x.c.title;
+      const subTxt = x.why || x.rule ? "" : ttl !== full ? full : firstOf(x.t ? x.t.description : x.c.context || x.c.question);
+      const sub = x.why || x.rule
+        ? `<span class="rksub">${x.rule ? `<b>${esc(x.rule)}</b>${x.why ? ": " : ""}` : ""}${esc(x.why)}</span>`
+        : subTxt ? `<span class="rksub">${esc(subTxt)}</span>` : "";
+      const tags = x.t
+        ? `${actorTag(x.t.actor)}${projPill(catOf(x.t))}<span class="rkdate">${dueTag(x.t.due)}</span>`
+        : `${actorTag(x.c.actor)}${projPill(cardProj(x.c))}<span class="rkdate">${dueTag(x.c.dueBy)}</span>`;
+      const head = `${grip}<span class="rkmain"><span class="rkttl" title="${esc(full)}">${esc(ttl)}</span>${sub}</span><span class="rktags">${tags}</span>`;
+      const c = x.t ? taskCard(x.t, b) : x.c;
+      return `<li class="rk" data-rank="${esc(x.ref)}"><details class="rkfold" data-cqf="${esc(c.id)}" ${state.cqOpen[c.id] || state.pick[c.id] ? "open" : ""}><summary class="rkhead">${head}</summary><div class="rkbody">${confirmItemHtml(c, i, { inRank: true, withTitle: ttl !== full })}</div></details></li>`;
+    }).join("");
+  }
+  // A task row of Today, ranked opens as a card of the same shape: context, recommendation, options, comment, Send.
+  // Send writes a real card, confirm/tk-<day>-<task ID> with kind "task", already answered, and the row leaves the list.
+  // The hourly job applies it like any other card. The recommendation is the task's "Next:" detail.
+  const TASK_OPTS = (claudeFirst) => [
+    { key: "claude", label: "Claude does it", detail: "Claude takes the next step and brings the result back as a card.", recommended: claudeFirst },
+    { key: "me", label: "I do it today", detail: "Leaves today's list as your own work; add what you need in the comment, and it becomes a note.", recommended: !claudeFirst },
+    { key: "done", label: "Already done", detail: "Closes the task with your comment as the note." },
+    { key: "later", label: "Not today", detail: "Leaves today's ranking; give a date in the comment if you have one." },
+  ];
+  function taskCard(t, b) {
+    const day = dayOf(b), id = `tk-${day}-${t.id}`, saved = state.confirm.get(id);
+    const next = (Array.isArray(t.details) ? t.details : []).map(String).find((x) => /^Next:\s*/.test(x));
+    const dec = t.decision && t.decision.text ? t.decision : null;
+    const ctx = dec ? `${dec.date ? fmtDay(dec.date) + ": " : ""}${dec.text}` : t.description || "";
+    const claudeFirst = !!(t.actor && t.actor.kind === "claude");
+    const base = { id, virtual: true, title: t.title, short: t.short || "", actor: t.actor || null, dueBy: t.due, relatedTask: t.id, lane: t.category || "", context: ctx,
+      question: "What happens next?", recommendation: next ? next.replace(/^Next:\s*/, "") : "", options: TASK_OPTS(claudeFirst), state: "open" };
+    return saved ? { ...base, ...saved, id, virtual: true } : base;
+  }
+  // The card of a Today, ranked task row, found again by its id (tk-<day>-<task ID>).
+  function virtCard(id) {
+    const m = String(id).match(/^tk-(\d{4}-\d{2}-\d{2})-(T\d+)$/), t = m && state.tasks.get(m[2]);
+    return t ? taskCard(t, briefNow()) : null;
   }
   // Folds remember their state: a card for as long as the page is open, the rows and areas of the day per brief day.
   document.addEventListener("toggle", (e) => {
@@ -1049,12 +1352,17 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     const comment = (ta?.value || "").trim();
     if (answer === "change" && !comment) { msg.className = "msg err"; msg.textContent = "Write what should happen instead, then press Send."; ta?.focus(); return; }
     state.cqJump = true;
-    try { await state.db.doc("confirm/" + id).update({ state: "answered", answer, choice: choice || "", comment, answeredAt: new Date().toISOString() }); }
+    const v = !state.confirm.has(id) ? virtCard(id) : null;
+    const ans = { state: "answered", answer, choice: choice || "", comment, answeredAt: new Date().toISOString() };
+    try {
+      if (v) { const { virtual, ...doc } = v; await state.db.doc("confirm/" + id).set({ ...doc, ...ans, kind: "task", createdAt: ans.answeredAt, meeting: "Today, ranked" }); }
+      else await state.db.doc("confirm/" + id).update(ans);
+    }
     catch { state.cqJump = false; msg.className = "msg err"; msg.textContent = "Could not save. Check your connection and try again."; }
   }
   // Send: the picked option (with the comment), or the comment alone as a request for something else.
   function sendItem(id) {
-    const c = state.confirm.get(id), key = state.pick[id] || "", msg = $("cq-msg-" + id);
+    const c = state.confirm.get(id) || virtCard(id), key = state.pick[id] || "", msg = $("cq-msg-" + id);
     const comment = ($("cq-comment-" + id)?.value || "").trim();
     if (!c) return;
     if (!key && !comment) { if (msg) { msg.className = "msg err"; msg.textContent = "Pick an option or write a comment, then press Send."; } return; }
@@ -1137,12 +1445,14 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     return "";
   }
 
-  function rowHtml(t) {
-    const isOpen = state.open === t.id;
+  // The first open card that points at each task (its relatedTask), for the "card waiting" marker in the task row.
+  const cardFor = () => { const m = new Map(); openCards().forEach((c) => { if (c.relatedTask && !m.has(c.relatedTask)) m.set(c.relatedTask, c.id); }); return m; };
+  function rowHtml(t, cw) {
+    const isOpen = state.open === t.id, cid = cw && OPEN.includes(t.status) ? cw.get(t.id) : "";
     return `<div class="item ${isOpen ? "open" : ""}" data-id="${esc(t.id)}">
       <button type="button" class="row" data-toggle="${esc(t.id)}" aria-haspopup="dialog" aria-expanded="${isOpen}">
         <span class="tid">${esc(t.id)}</span>
-        <span class="title">${esc(t.title)}${t.dirty ? '<span class="dirty">Not in tasks.md</span>' : ""}</span>
+        <span class="title">${actorTag(t.actor)}${esc(t.title)}${sizeChip(t.size)}${cid ? `<span class="cwait" data-jump="${esc(cid)}" title="Go to the card">card waiting</span>` : ""}${t.dirty ? '<span class="dirty">Not in tasks.md</span>' : ""}</span>
         ${shownCols().map((c) => cellHtml(t, c.key)).join("")}
       </button>
     </div>`;
@@ -1199,16 +1509,21 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     const days = t.due && !assumed && OPEN.includes(t.status) ? Math.round((new Date(today) - new Date(t.due)) / 864e5) : null;
     const dueTxt = t.due ? `${esc(fmtDate(t.due))}${assumed}${days > 0 ? ` · ${days} day${days > 1 ? "s" : ""} overdue` : days === 0 ? " · today" : ""}` : "No due date";
     const di = (label, val, wide) => `<div class="di ${wide ? "wide" : ""}"><span class="ml">${label}</span><span>${val}</span></div>`;
-    const w = withOf(t);
-    return `<section class="psec"><h3>Details${state.canWrite ? `<button type="button" class="btn small" data-edit="${esc(t.id)}">Edit</button>` : ""}</h3><div class="dgrid">
-      ${di("Status", esc(stLabel(t.status)))}
-      ${di("Priority", `<span class="pill p-${esc(t.priority)}">${esc(t.priority || "none")}</span>`)}
-      ${di("Category", esc(catOf(t)))}
-      ${di("Due", `<span class="${dc ? "due " + dc : ""}">${dueTxt}</span>`)}
+    const w = withOf(t), id = esc(t.id);
+    // Every field saves the moment it changes: there is no Edit step. A viewer who cannot write sees plain values.
+    const fld = (label, ctl) => `<label class="di live"><span class="ml">${label}</span>${ctl}</label>`;
+    const attr = (key) => `id="f-${key}-${id}" data-fld="${key}" data-tid="${id}"`;
+    const opts = (list, cur) => list.map((v) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(stLabel(v))}</option>`).join("");
+    const live = state.canWrite;
+    return `<section class="psec"><h3>Details<span class="msg autosave" id="as-${id}"></span></h3><div class="dgrid">
+      ${live ? fld("Status", `<select ${attr("status")}>${opts(STATUSES.includes(t.status) ? STATUSES : [t.status, ...STATUSES], t.status)}</select>`) : di("Status", esc(stLabel(t.status)))}
+      ${live ? fld("Priority", `<select ${attr("priority")}>${opts(Object.keys(PRI), t.priority)}</select>`) : di("Priority", `<span class="pill p-${esc(t.priority)}">${esc(t.priority || "none")}</span>`)}
+      ${live ? fld("Category", `<input ${attr("category")} value="${esc(t.category)}" list="catList" maxlength="40" autocomplete="off">`) : di("Category", esc(catOf(t)))}
+      ${live ? fld("Due" + (days > 0 ? ` <span class="due over">${days}d overdue</span>` : ""), `<input type="date" ${attr("due")} value="${esc(t.due)}">`) : di("Due", `<span class="${dc ? "due " + dc : ""}">${dueTxt}</span>`)}
       ${di("Added", esc(fmtDate(t.opened) || "none"))}
       ${di(t.closed ? "Closed" : "Changed", esc(fmtDate(t.closed || t.lastChanged) || "none"))}
-      ${raciOf(t).length ? di("Your role", esc(raciOf(t).map((x) => RACI_NAME[x]).join(", "))) : ""}
-      ${t.poc ? di("Point of contact", esc(t.poc)) : ""}
+      ${live ? fld("Your role", `<input ${attr("raci")} value="${esc(raciOf(t).join(", "))}" placeholder="R, A, C or I">`) : raciOf(t).length ? di("Your role", esc(raciOf(t).map((x) => RACI_NAME[x]).join(", "))) : ""}
+      ${live ? fld("Point of contact", `<input ${attr("poc")} value="${esc(t.poc || "")}" placeholder="Full name">`) : t.poc ? di("Point of contact", esc(t.poc)) : ""}
       ${w.length ? di("With", esc(w.join("; ")), true) : ""}
     </div></section>`;
   }
@@ -1216,30 +1531,12 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
   function detailHtml(t) {
     const rh = refsHtml(t);
     const refs = `<aside class="refs"><h3>References</h3>${rh || '<span class="muted">No meetings, files or artifacts linked.</span>'}</aside>`;
-    // Editing happens in place: the fields take the place of the summary strip, the notes box takes the place of the notes,
-    // and the title is edited in the header (tied to this form by its form attribute).
-    if (state.canWrite && state.editing === t.id) {
-      const id = esc(t.id);
-      const opts = (list, cur) => list.map((v) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(stLabel(v))}</option>`).join("");
-      return `<form class="detail edit inplace" data-form="${id}" id="edit-${id}">
-        <div class="fields">
-          <label>Status<select id="f-status-${id}" name="status">${opts(STATUSES, t.status)}</select></label>
-          <label>Priority<select id="f-priority-${id}" name="priority">${opts(Object.keys(PRI), t.priority)}</select></label>
-          <label>Category<input id="f-category-${id}" name="category" list="catList" maxlength="40" value="${esc(t.category)}"></label>
-          <label>Due<input id="f-due-${id}" name="due" type="date" value="${esc(t.due)}"></label>
-          <label>RACI (your role)<input id="f-raci-${id}" name="raci" value="${esc(raciOf(t).join(", "))}" placeholder="R, A, C or I"></label>
-          <label>Point of contact<input id="f-poc-${id}" name="poc" value="${esc(t.poc || "")}" placeholder="Full name"></label>
-        </div>
-        <label>Description<textarea id="f-description-${id}" name="description" class="short" placeholder="What this task is and what done looks like">${esc(t.description || "")}</textarea></label>
-        <label>Updates log (raw text, newest first)<textarea id="f-notes-${id}" name="notes">${esc(t.notes)}</textarea></label>
-        ${refs}
-        <div class="actions editbar"><button class="btn primary" type="submit">Save changes</button><button class="btn" type="button" data-edit="${id}">Cancel</button><span class="msg" id="msg-${id}"></span></div>
-      </form>`;
-    }
     const { sections, open } = parseNotes(t.notes);
     const dec = t.decision && t.decision.text ? t.decision : null;
     const newest = sections.find((x) => x.date);
-    const desc = `<section class="psec"><h3>Description</h3>${t.description ? `<p class="pdesc">${inline(t.description, t)}</p>` : `<p class="muted">No description yet${state.canWrite ? "; add one with Edit" : ""}.</p>`}</section>`;
+    const desc = state.canWrite
+      ? `<section class="psec"><h3>Description</h3>${t.description ? `<p class="pdesc">${inline(t.description, t)}</p>` : ""}<details class="more desced"><summary>${t.description ? "Change the description" : "Add a description"}</summary><textarea class="descin" id="f-description-${esc(t.id)}" data-fld="description" data-tid="${esc(t.id)}" rows="3" placeholder="What this task is and what done looks like">${esc(t.description || "")}</textarea><span class="muted">Saves when you leave the box.</span></details></section>`
+      : `<section class="psec"><h3>Description</h3>${t.description ? `<p class="pdesc">${inline(t.description, t)}</p>` : `<p class="muted">No description yet.</p>`}</section>`;
     let last = "";
     if (dec) {
       const u = safeUrl(dec.url || "");
@@ -1254,8 +1551,12 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     const more = dl.length ? `<details class="pfold"><summary><h3>Additional details <span class="n">${dl.length}</span></h3></summary><ul class="dlist">${dl.join("")}</ul></details>` : "";
     const secs = sections.map((x) => sectionHtml(x, t, false));
     const log = `<section class="psec notes"><h3>Updates log <span class="n">${secs.length}</span>${secs.length > 1 ? '<span class="secbar"><button type="button" class="linkbtn" data-expand="all">Expand all</button><button type="button" class="linkbtn" data-expand="none">Collapse all</button></span>' : ""}</h3>${secs.length ? secs.slice(0, 6).join("") + (secs.length > 6 ? `<details class="more"><summary>${secs.length - 6} older updates</summary><div class="older">${secs.slice(6).join("")}</div></details>` : "") : '<span class="muted">No updates yet.</span>'}</section>`;
+    // A note, right below the details: "Add note" records it; "Ask Claude" records it as work for Claude, which the
+    // hourly job or the next chat session picks up and brings back as a card.
+    const quick = state.canWrite ? `<section class="psec"><form class="qnote" data-qnote="${esc(t.id)}"><textarea id="qn-${esc(t.id)}" name="note" rows="1" placeholder="Add a note, or tell Claude what to do next" aria-label="Note or instruction for this task"></textarea><span class="qbtns"><button class="btn small" type="submit" value="note">Add note</button><button class="btn small primary" type="submit" value="claude" title="Claude picks this up on the next run and puts the result on a card">Ask Claude</button></span><span class="msg"></span></form></section>` : "";
     return `<div class="detail">
       ${detailsSec(t)}
+      ${quick}
       ${desc}
       ${last}
       ${more}
@@ -1313,6 +1614,16 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     return `<header class="dr-head"><div><span class="tid">${esc([p.meeting, p.when].filter(Boolean).join(", "))}</span><h2 class="dr-title" id="drTitle">${esc(p.name)}</h2></div><button type="button" class="btn small dr-close" data-close="person" aria-label="Close">Close</button></header>
       <div class="pside">${secs}${tasks ? `<section class="pg"><h3>Open tasks that name ${esc(p.name.split(" ")[0])}</h3>${tasks}</section>` : ""}</div>`;
   }
+  // Each open of a task's side panel counts as a touch for the ranking: seen/<taskId> holds the time, written at most
+  // once per task every ten minutes while the page is open.
+  const SEEN_GAP = 10 * 60 * 1000, seenAt = new Map();
+  function markSeen(id) {
+    if (!state.db || !state.canWrite) return;
+    const now = Date.now();
+    if (now - (seenAt.get(id) || 0) < SEEN_GAP) return;
+    seenAt.set(id, now);
+    Promise.resolve().then(() => state.db.doc("seen/" + id).set({ taskId: id, at: new Date(now).toISOString() })).catch(() => { seenAt.delete(id); });
+  }
   function renderDrawer() {
     const dr = $("drawer"), wasHidden = dr.hidden;
     const person = state.person && !state.open && state.brief && Array.isArray(state.brief.people) ? state.brief.people.find((x) => x && x.name === state.person) : null;
@@ -1352,13 +1663,19 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
       if (mark) { dr.hidden = true; dr.innerHTML = ""; drawerSig = ""; drawerFrom = null; drawerOpener = null; queueMicrotask(() => drawerHold(mark)); }
       return;
     }
-    const sig = JSON.stringify(t) + "|" + state.editing + "|" + state.canWrite;
+    const sig = JSON.stringify(t) + "|" + state.canWrite;
     if (sig === drawerSig && !dr.hidden) return;
     const fresh = dr.hidden || dr.dataset.id !== t.id;
+    if (fresh) markSeen(t.id);
+    // What is being typed (a note, a field) survives a background update to the same task.
+    const ae = document.activeElement, qOld = fresh ? null : (ae && dr.contains(ae) && ae.id && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.type !== "date" ? ae : dr.querySelector(".qnote textarea"));
+    const qKeep = qOld && qOld.id ? { id: qOld.id, v: qOld.value, f: ae === qOld, a: qOld.selectionStart, b: qOld.selectionEnd } : null;
     drawerSig = sig; drawerFrom = "task:" + t.id; dr.dataset.id = t.id; dr.hidden = false;
     if (wasHidden) drawerOpened(drawerFrom);
-    dr.innerHTML = `<header class="dr-head"><div><span class="tid">${esc(t.id)}</span><h2 class="dr-title" id="drTitle">${state.canWrite && state.editing === t.id ? `<input class="dr-title-in" id="f-title-${esc(t.id)}" name="title" form="edit-${esc(t.id)}" value="${esc(t.title)}" aria-label="Title" required>` : `${esc(t.title)}${t.dirty ? ' <span class="dirty">Not in tasks.md</span>' : ""}`}</h2></div><button type="button" class="btn small dr-close" data-close="${esc(t.id)}" aria-label="Close task">Close</button></header>${detailHtml(t)}`;
+    dr.innerHTML = `<header class="dr-head"><div><span class="tid">${esc(t.id)}</span><h2 class="dr-title" id="drTitle">${state.canWrite ? `<input class="dr-title-in" id="f-title-${esc(t.id)}" data-fld="title" data-tid="${esc(t.id)}" value="${esc(t.title)}" aria-label="Title">` : esc(t.title)}${t.dirty ? ' <span class="dirty">Not in tasks.md</span>' : ""}</h2></div><button type="button" class="btn small dr-close" data-close="${esc(t.id)}" aria-label="Close task">Close</button></header>${detailHtml(t)}`;
     if (fresh) { dr.scrollTop = 0; dr.querySelector(".dr-close")?.focus({ preventScroll: true }); }
+    const qNew = qKeep ? document.getElementById(qKeep.id) : null;
+    if (qNew) { qNew.value = qKeep.v; if (qKeep.f) { qNew.focus({ preventScroll: true }); try { qNew.setSelectionRange(qKeep.a, qKeep.b); } catch {} } }
   }
 
   // By person: open tasks that carry a marker in their notes, "With: Name (owe|waiting|discuss); Name (kind)."
@@ -1392,11 +1709,86 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
         `<div><h3>${label}</h3>${g[k].length ? `<ul class="duel">${g[k].sort(sort).map(li).join("")}</ul>` : '<p class="brief-note">Nothing open.</p>'}</div>`).join("")}</div></section>`).join("");
     $("groups").innerHTML = html || '<div class="empty"><b>No open task names a person yet.</b><span>A task appears here when its notes carry a line such as "With: Full Name (owe)." The kinds are owe, waiting and discuss.</span></div>';
   }
+  // Projects tab: one card per project, grouped by umbrella. Status, next milestone and an attention line come from
+  // board document meta/projects when it exists; the page works out the rest from the tasks: overdue, waiting on
+  // someone, untouched for 7 days or more (latest dated note, decision, board edit or panel open), the newest decision
+  // among the project's tasks, and its open tasks by date.
+  const COLD_DAYS = 7;
+  const firstSentence = (t) => { const x = S(t); if (x.length <= 220) return x; const m = x.match(/^.{40,}?[.!?](?=\s+[A-Z(])/); return m ? m[0] : x.slice(0, 200).replace(/\s+\S*$/, "") + "…"; };
+  function lastTouch(t) {
+    const dates = parseNotes(t.notes).sections.map((x) => x.date).filter((d) => isDay(d) && d <= today);
+    [t.decision && t.decision.date, localDay(t.editedAt), localDay(state.seen.get(t.id))].forEach((d) => { if (isDay(d) && d <= today) dates.push(d); });
+    return dates.sort().pop() || "";
+  }
+  const taskOrder = (a, b) => (isDay(a.due) ? 0 : 1) - (isDay(b.due) ? 0 : 1) || String(a.due || "").localeCompare(String(b.due || "")) || (PRI[a.priority] ?? 9) - (PRI[b.priority] ?? 9) || a.id.localeCompare(b.id);
+  function projInfo(p) {
+    const all = [...state.tasks.values()].filter((t) => catOf(t) === p.name);
+    const open = all.filter((t) => OPEN.includes(t.status)).sort(taskOrder);
+    const over = open.filter((t) => isDay(t.due) && t.due < today);
+    const waiting = open.filter((t) => t.status === "Pending others" || (t.actor && t.actor.kind === "waiting"));
+    const who = [...new Set(waiting.map((t) => (t.actor && t.actor.kind === "waiting" ? firstName(t.actor.who) : "")).filter(Boolean))];
+    const touched = open.map(lastTouch).filter(Boolean).sort().pop() || "";
+    const cold = open.length && touched && daysTo(touched) <= -COLD_DAYS;
+    const decs = all.filter((t) => t.decision && t.decision.text && isDay(t.decision.date) && (OPEN.includes(t.status) || (isDay(t.closed) && daysTo(t.closed) >= -30)));
+    const pick = (list) => list.sort((a, b) => b.decision.date.localeCompare(a.decision.date) || a.id.localeCompare(b.id))[0] || null;
+    const dec = pick(decs.filter((t) => t.decision.kind !== "update")) || pick(decs);
+    const ms = p.milestone && typeof p.milestone === "object" && S(p.milestone.label) ? { date: isDay(p.milestone.date) ? p.milestone.date : "", label: S(p.milestone.label) } : null;
+    const msPast = !!(ms && ms.date && ms.date < today);
+    // A milestone within two days is at risk when a task of the project is overdue or waits on someone.
+    const msRisk = !!(ms && ms.date && !msPast && daysTo(ms.date) <= 2 && (over.length || waiting.length));
+    return { open, over, waiting, who, touched, cold, dec, ms, msPast, msRisk, note: S(p.attention), hot: !!(over.length || msPast || msRisk || S(p.attention)) };
+  }
+  function projCard(p) {
+    const x = projInfo(p), plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+    const flags = [
+      x.over.length ? `<span class="flag over">${plural(x.over.length, "task")} overdue</span>` : "",
+      x.msPast ? `<span class="flag over">Milestone passed: ${esc(fmtDay(x.ms.date))}</span>` : "",
+      x.msRisk ? `<span class="flag over">Date at risk: ${esc(fmtDay(x.ms.date))}</span>` : "",
+      x.waiting.length ? `<span class="flag wait">${x.who.length ? `Waiting on ${esc(x.who.join(", "))}` : `${plural(x.waiting.length, "task")} pending others`}</span>` : "",
+      x.cold ? `<span class="flag cold">Untouched since ${esc(fmtDay(x.touched))}</span>` : "",
+      x.note ? `<span class="flag note">${esc(x.note)}</span>` : "",
+    ].filter(Boolean).join("");
+    const ms = x.ms ? `<div class="pjms"><span class="ml">Next</span><span class="mt">${x.ms.date ? dueTag(x.ms.date) : ""}${esc(x.ms.label)}</span></div>` : "";
+    const d = x.dec ? x.dec.decision : null;
+    const dec = d ? `<div class="pjdec"><div class="dh"><span class="ml">${d.kind === "update" ? "Latest update" : "Last decision"}</span><span class="sd">${esc(fmtDate(d.date))}</span><button type="button" class="linkbtn pjopen" data-open="${esc(x.dec.id)}" title="${esc(x.dec.title)}">Open task</button></div><p>${esc(firstSentence(d.text))}</p></div>` : "";
+    const li = (t) => `<li><span class="date ${isDay(t.due) ? (t.due < today ? "due over" : daysTo(t.due) <= 1 ? "due soon" : "") : "none"}">${isDay(t.due) ? esc(fmtDay(t.due)) : "no date"}</span><span>${actorTag(t.actor)}<button type="button" class="tt" data-open="${esc(t.id)}">${esc(t.short || t.title)}</button></span></li>`;
+    const shown = x.open.slice(0, 3), more = x.open.slice(3), mk = "pj|" + p.name;
+    const tasks = x.open.length ? `<ul class="pjt">${shown.map(li).join("")}</ul>${more.length ? `<details class="more" data-pk="${esc(mk)}" ${pIs(mk, false) ? "open" : ""}><summary>${more.length} more</summary><ul class="pjt">${more.map(li).join("")}</ul></details>` : ""}` : '<p class="brief-note">No open tasks.</p>';
+    const status = S(typeof p.status === "string" ? p.status : "");
+    return `<article class="pj${x.hot ? " hot" : ""}" data-proj="${esc(p.name)}"><div class="pjh"><h3>${esc(p.name)}</h3><span class="pcount">${plural(x.open.length, "open task")}</span></div>`
+      + (status ? `<p class="pjst">${esc(status)}</p>` : "") + `${flags ? `<div class="flags">${flags}</div>` : ""}${ms}${dec}${tasks}`
+      + (x.open.length ? `<div class="pjf"><button type="button" class="linkbtn" data-projlist="${esc(p.name)}">All tasks in this project</button></div>` : "") + `</article>`;
+  }
+  function renderProjects() {
+    const groups = umbrellaGroups(), umbs = groups.map((g) => g.umbrella).filter(Boolean);
+    if (state.view.umb && !umbs.includes(state.view.umb)) state.view.umb = "";
+    const cur = state.view.umb || "";
+    $("ubar").innerHTML = umbs.length ? `<button type="button" class="chip" data-umb="" aria-pressed="${!cur}">All<span class="c">${projList().length}</span></button>` + groups.filter((g) => g.umbrella).map((g) => `<button type="button" class="chip" data-umb="${esc(g.umbrella)}" aria-pressed="${cur === g.umbrella}">${esc(g.umbrella)}<span class="c">${g.projects.length}</span></button>`).join("") : "";
+    $("ubar").hidden = !umbs.length;
+    const q = state.q.toLowerCase();
+    const match = (p) => !q || `${p.name} ${p.umbrella} ${p.status || ""}`.toLowerCase().includes(q) || [...state.tasks.values()].some((t) => catOf(t) === p.name && OPEN.includes(t.status) && `${t.id} ${t.title}`.toLowerCase().includes(q));
+    const full = new Map(((state.projects && Array.isArray(state.projects.projects)) ? state.projects.projects : []).filter((p) => p && p.name).map((p) => [String(p.name), p]));
+    // An open task whose category is not in the projects list still gets a card, under its own heading.
+    const listed = new Set(projNames());
+    const stray = full.size ? [...new Set([...state.tasks.values()].filter((t) => OPEN.includes(t.status)).map(catOf))].filter((c) => c && !listed.has(c)).sort() : [];
+    const shown = groups.filter((g) => !cur || g.umbrella === cur);
+    if (stray.length && !cur) shown.push({ umbrella: "Not in a project yet", projects: stray.map((name) => ({ name, umbrella: "" })) });
+    const html = shown.map((g) => {
+      const ps = g.projects.map((p) => ({ ...(full.get(p.name) || {}), ...p })).filter(match);
+      if (!ps.length) return "";
+      return `<section class="group">${g.umbrella ? `<h2>${esc(g.umbrella)} <span class="n">${ps.length}</span></h2>` : ""}<div class="pjgrid">${ps.map(projCard).join("")}</div></section>`;
+    }).join("");
+    $("groups").innerHTML = html || (projList().length
+      ? '<div class="empty"><b>No project matches.</b><span>Clear the search or pick All above.</span></div>'
+      : '<div class="empty"><b>No open tasks yet.</b><span>Each category of an open task becomes a project card here.</span></div>');
+  }
   function renderTabs() {
     document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === state.tab)));
     $("peopleN").textContent = peopleMap().size || "";
-    $("filterBtn").hidden = state.tab === "people";
-    $("q").placeholder = state.tab === "people" ? "Search people and task titles" : "Search titles and notes";
+    $("projN").textContent = projList().length || "";
+    $("filterBtn").hidden = state.tab !== "tasks";
+    $("ubar").hidden = state.tab !== "projects" || !umbrellaGroups().some((g) => g.umbrella);
+    $("q").placeholder = state.tab === "people" ? "Search people and task titles" : state.tab === "projects" ? "Search projects and task titles" : "Search titles and notes";
   }
 
   function render() {
@@ -1404,15 +1796,16 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     renderDrawer();
     renderTabs();
     if (state.tab === "people") { renderPeople(); return; }
+    if (state.tab === "projects") { renderProjects(); return; }
     renderViewbar();
     document.documentElement.style.setProperty("--cols", gridCols());
     const vis = visible();
-    const sort = sorter();
+    const sort = sorter(), cw = cardFor();
     const head = `<div class="head" aria-hidden="true"><span>ID</span><span>Task</span>${shownCols().map((c) => `<span>${c.label}</span>`).join("")}</div>`;
     const html = STATUSES.filter((s) => state.view.statuses.includes(s)).map((s) => {
       const items = vis.filter((t) => t.status === s).sort(sort);
       if (!items.length) return "";
-      return `<section class="group"><h2>${esc(stLabel(s))} <span class="n">${items.length}</span></h2><div class="list">${head}${items.map(rowHtml).join("")}</div></section>`;
+      return `<section class="group"><h2>${esc(stLabel(s))} <span class="n">${items.length}</span></h2><div class="list">${head}${items.map((t) => rowHtml(t, cw)).join("")}</div></section>`;
     }).join("");
     const unknown = [...state.tasks.values()].filter((t) => !STATUSES.includes(t.status)).length;
     const notice = unknown ? `<div class="empty"><span>${unknown} ${unknown === 1 ? "task has" : "tasks have"} a status this page does not know. Check <code>statuses</code> in the page's config block.</span></div>` : "";
@@ -1476,10 +1869,12 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
       return;
     }
     if (e.target.closest("[data-queue]")) { const f = $("queueFold"); f.open = true; f.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    if (e.target.closest(".rkgrip")) { e.preventDefault(); return; }
     const jp = e.target.closest("[data-jump]");
     if (jp) {
+      e.preventDefault();
       const el = [...document.querySelectorAll(".cq-item")].find((x) => x.dataset.cq === jp.dataset.jump);
-      if (el) { for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true; const f = el.querySelector(".cq-fold"); if (f) f.open = true; el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      if (el) { for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true; el.scrollIntoView({ block: "center", behavior: "smooth" }); }
       return;
     }
     const pk = e.target.closest("[data-pick]");
@@ -1506,12 +1901,18 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     const tog = e.target.closest("[data-toggle]");
     if (tog) { drawerNote(tog, "task:" + tog.dataset.toggle); const id = tog.dataset.toggle; state.open = state.open === id ? null : id; state.person = null; state.setupOpen = false; state.editing = null; render(); return; }
     const tb = e.target.closest("[data-tab]");
-    if (tb) { state.tab = tb.dataset.tab; try { history.replaceState(null, "", state.tab === "people" ? "#people" : location.pathname + location.search); } catch {} render(); return; }
+    if (tb) { state.tab = tb.dataset.tab; try { history.replaceState(null, "", state.tab === "tasks" ? location.pathname + location.search : "#" + state.tab); } catch {} render(); return; }
+    const gt = e.target.closest("[data-gotab]");
+    if (gt) { state.tab = gt.dataset.gotab; try { history.replaceState(null, "", "#" + state.tab); } catch {} render(); document.querySelector(".tabs").scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    if (e.target.closest("[data-remread]")) { remMark(true); return; }
+    if (e.target.closest("[data-remunread]")) { e.preventDefault(); remMark(false); return; }
+    const ub = e.target.closest("[data-umb]");
+    if (ub) { state.view.umb = ub.dataset.umb; save(); render(); return; }
+    const pl = e.target.closest("[data-projlist]");
+    if (pl) { const name = pl.dataset.projlist; state.view.hiddenCats = cats().filter((c) => c !== name); state.view.statuses = OPEN.slice(); state.tab = "tasks"; state.q = ""; $("q").value = ""; save(); try { history.replaceState(null, "", location.pathname + location.search); } catch {} render(); $("viewbar").scrollIntoView({ block: "start", behavior: "smooth" }); return; }
     const op = e.target.closest("[data-open]");
     if (op) { drawerNote(op, "task:" + op.dataset.open); openTask(op.dataset.open); return; }
     if (e.target.closest("[data-close]")) { state.open = null; state.person = null; state.setupOpen = false; state.editing = null; render(); return; }
-    const ed = e.target.closest("[data-edit]");
-    if (ed) { state.editing = state.editing === ed.dataset.edit ? null : ed.dataset.edit; render(); return; }
     const ex = e.target.closest("[data-expand]");
     if (ex) { const on = ex.dataset.expand === "all", box = ex.closest(".notes"); box.querySelectorAll("details.sec").forEach((d) => { d.open = on; }); if (on) box.querySelectorAll("details.more").forEach((d) => { d.open = true; }); return; }
     const sc = e.target.closest("[data-status]");
@@ -1528,33 +1929,79 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
 
   // Which fields the page changed on a task since the last sync. The sync script applies only these, so text
   // written to tasks.md in the meantime (a note from the hourly job) is not overwritten by the page's older copy.
-  const edited = (t, changed) => ({ editedFields: [...new Set([...(Array.isArray(t && t.editedFields) ? t.editedFields : []), ...Object.keys(changed)])] });
+  // Two quick edits can both be written before the database echoes the first one back, so the fields this page has
+  // sent for a task are kept here as well and merged into every write until the task comes back clean (imported).
+  const pendingEdits = new Map();
+  const edited = (t, changed) => {
+    const id = t && t.id, fields = [...new Set([...(Array.isArray(t && t.editedFields) ? t.editedFields : []), ...(pendingEdits.get(id) || []), ...Object.keys(changed)])];
+    if (id) pendingEdits.set(id, fields);
+    return { editedFields: fields };
+  };
 
   function fieldsFrom(form) {
     const f = new FormData(form);
     return { title: String(f.get("title") || "").trim(), status: f.get("status"), priority: f.get("priority"), category: String(f.get("category") || "").trim(), due: String(f.get("due") || ""), notes: String(f.get("notes") || "").trim(), description: String(f.get("description") || "").trim(), raci: raciOf({ raci: f.get("raci") }).join(", "), poc: String(f.get("poc") || "").replace(/[.;|]/g, " ").replace(/\s+/g, " ").trim() };
   }
 
-  document.addEventListener("submit", async (e) => {
-    const form = e.target.closest("form[data-form]");
-    if (!form) return;
-    e.preventDefault();
-    const id = form.dataset.form, t = state.tasks.get(id), msg = $("msg-" + id);
-    const next = fieldsFrom(form);
-    if (!next.title) { msg.className = "msg err"; msg.textContent = "The title cannot be empty."; return; }
-    const changed = {};
-    Object.keys(next).forEach((k) => { if ((k === "raci" ? raciOf(t).join(", ") : t[k] || "") !== next[k]) changed[k] = next[k]; });
-    if (!Object.keys(changed).length) { msg.className = "msg"; msg.textContent = "Nothing changed."; return; }
-    if (changed.status && CLOSED.includes(changed.status) && !t.closed) changed.closed = today;
-    if (changed.status && OPEN.includes(changed.status)) changed.closed = "";
-    const btn = form.querySelector("[type=submit]"); btn.disabled = true;
+  // Live fields in the side panel: each saves on change. Text fields save when the box is left (or on Enter);
+  // selects and dates save at once. editedFields tells the sync which fields the page changed.
+  async function saveField(el) {
+    const id = el.dataset.tid, key = el.dataset.fld, t = state.tasks.get(id);
+    if (!t || !state.canWrite) return;
+    let v = String(el.value || "");
+    if (key === "raci") v = raciOf({ raci: v }).join(", ");
+    else if (key === "poc") v = v.replace(/[.;|]/g, " ").replace(/\s+/g, " ").trim();
+    else if (key === "title" || key === "category") v = v.replace(/\|/g, "/").replace(/\s+/g, " ").trim();
+    else if (key === "description") v = v.replace(/\|/g, "/").trim();
+    const cur = key === "raci" ? raciOf(t).join(", ") : String(t[key] || "");
+    if (v === cur) return;
+    if (key === "title" && !v) { el.value = t.title; return; }
+    const changed = { [key]: v };
+    if (key === "status" && CLOSED.includes(v) && !t.closed) changed.closed = today;
+    if (key === "status" && OPEN.includes(v)) changed.closed = "";
+    const say = (cls, text) => { const m = $("as-" + id); if (m) { m.className = "msg autosave " + cls; m.textContent = text; } };
+    say("", "Saving");
+    // The panel's copy takes the new value at once, so a second edit before the echo compares against it.
+    const before = {}; Object.keys(changed).forEach((k) => { before[k] = t[k]; });
+    Object.assign(t, changed);
     try {
       await state.db.doc("tasks/" + id).update({ ...changed, ...edited(t, changed), dirty: true, lastChanged: today, editedAt: new Date().toISOString() });
-      state.editing = null; render();
+      say("ok", "Saved"); setTimeout(() => { const m = $("as-" + id); if (m && m.textContent === "Saved") m.textContent = ""; }, 2000);
     } catch (err) {
-      msg.className = "msg err";
-      msg.textContent = err?.code === "invalid_argument" ? "You can view this board but not edit it." : "Could not save. Check your connection and try again.";
-    } finally { btn.disabled = false; }
+      Object.assign(t, before);
+      el.value = key === "raci" ? raciOf(t).join(", ") : t[key] || "";
+      say("err", err?.code === "invalid_argument" ? "You can view this board but not edit it." : "Could not save. Try again.");
+    }
+  }
+  document.addEventListener("change", (e) => { const el = e.target.closest?.("[data-fld]"); if (el) saveField(el); });
+  document.addEventListener("keydown", (e) => {
+    const el = e.target.closest?.("input[data-fld]");
+    if (el && e.key === "Enter" && !e.isComposing) { e.preventDefault(); el.blur(); }
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.closest?.(".qnote textarea")) { e.preventDefault(); e.target.form.requestSubmit(); }
+  });
+  // A note in the side panel: Enter saves, Shift+Enter makes a new line. It goes to the front of the notes, dated,
+  // after the "With:" marker. "Ask Claude" marks it "(for Claude)", which the hourly job or the next chat acts on.
+  document.addEventListener("submit", async (e) => {
+    const qf = e.target.closest("form[data-qnote]");
+    if (!qf) return;
+    e.preventDefault();
+    const id = qf.dataset.qnote, t = state.tasks.get(id), ta = qf.querySelector("textarea"), taId = ta.id;
+    const forClaude = (e.submitter && e.submitter.value) === "claude";
+    const say = (cls, text) => { const f = document.getElementById(taId)?.closest("form"), m = f && f.querySelector(".msg"); if (m) { m.className = "msg " + cls; m.textContent = text; } };
+    const note = String(ta.value || "").replace(/\|/g, "/").replace(/\s+/g, " ").trim();
+    if (!t || !note) { ta.focus(); return; }
+    const old = String(t.notes || ""), m = old.match(/^With: [^.]*\.\s*/), head = m ? m[0] : "", rest = old.slice(head.length);
+    const notes = head + `${today} ${OWNER_FIRST} (${forClaude ? "for Claude" : "board note"}): ${note}` + (rest ? "\n\nEarlier evidence retained: " + rest : "");
+    // Emptied before the save, so the update that comes back does not put the text into the box again.
+    const typed = ta.value; ta.value = ""; qf.querySelectorAll("[type=submit]").forEach((b) => { b.disabled = true; });
+    try {
+      await state.db.doc("tasks/" + id).update({ notes, ...edited(t, { notes: 1 }), dirty: true, lastChanged: today, editedAt: new Date().toISOString() });
+      say("ok", forClaude ? "Sent to Claude. The result comes back as a card." : "Note added.");
+      setTimeout(() => say("", ""), 4000);
+    } catch (err) {
+      const box = document.getElementById(taId); if (box && !box.value) box.value = typed;
+      say("err", err?.code === "invalid_argument" ? "You can view this board but not edit it." : "Could not save. Check your connection and try again.");
+    } finally { document.getElementById(taId)?.closest("form")?.querySelectorAll("[type=submit]").forEach((b) => { b.disabled = false; }); }
   });
 
   function nextId() {
@@ -1923,13 +2370,26 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
       state.brief = d ? d.data() : null;
       renderConfirm(); renderToday();
     }, () => {});
+    db.collection("meta").onSnapshot((snap) => {
+      const d = snap.docs.find((x) => x.exists && x.id === "projects");
+      state.projects = d ? d.data() : null;
+      render();
+    }, () => {});
+    db.collection("remread").onSnapshot((snap) => {
+      state.remRead = new Map(snap.docs.filter((d) => d.exists).map((d) => [d.id, d.data()]));
+      renderTop();
+    }, () => {});
+    db.collection("seen").onSnapshot((snap) => {
+      state.seen = new Map(snap.docs.filter((d) => d.exists).map((d) => [d.id, String((d.data() || {}).at || "")]));
+      if (state.tab === "projects") render();
+    }, () => {});
     db.collection("prep").onSnapshot((snap) => {
       state.prep = new Map(snap.docs.filter((d) => d.exists).map((d) => [d.id, d.data()]));
       renderToday(); renderDrawer();
     }, () => {});
     db.collection("confirm").onSnapshot((snap) => {
       state.confirm = new Map(snap.docs.filter((d) => d.exists).map((d) => [d.id, { ...d.data(), id: d.id }]));
-      renderConfirm(); renderToday();
+      render(); renderConfirm(); renderToday();
     }, () => { $("confirmList").innerHTML = '<div class="cq-empty"><b>The cards stopped updating.</b> Reload the page to reconnect.</div>'; });
     db.collection("setup").onSnapshot((snap) => {
       const d = snap.docs.find((x) => x.exists && x.id === "state");
@@ -1938,6 +2398,7 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
     }, () => {});
     db.collection("tasks").onSnapshot((snap) => {
       state.tasks = new Map(snap.docs.filter((d) => d.exists).map((d) => [d.id, cleanTask({ id: d.id, ...d.data() })]));
+      for (const [id, t] of state.tasks) if (!t.dirty) pendingEdits.delete(id);
       state.loaded = true;
       render(); renderConfirm(); renderToday(); maybeWelcome();
     }, () => { $("groups").innerHTML = '<div class="empty"><b>The task list stopped updating.</b><span>Reload the page to reconnect.</span></div>'; });

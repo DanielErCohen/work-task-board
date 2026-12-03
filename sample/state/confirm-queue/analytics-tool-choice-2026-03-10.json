@@ -8,6 +8,10 @@
  "result": "",
  "id": "analytics-tool-choice-2026-03-10",
  "title": "Pick the analytics tool for the booking funnel",
+ "short": "Pick the analytics tool",
+ "actor": {
+  "kind": "claude"
+ },
  "question": "Three tools were named in the weekly on 2026-03-05. The comparison is done; the choice is yours.",
  "recommendation": "Take Dropmap: it is the fastest to set up and the only one that tracks every funnel step.",
  "recAction": "answer",
@@ -83,7 +87,6 @@
  ],
  "createdAt": "2026-03-10T07:46:00Z",
  "preparedAt": "2026-03-10T07:46:00Z",
- "slot": "unblock",
  "kind": "think",
  "unblocks": "the trial with the analytics tool"
 }
