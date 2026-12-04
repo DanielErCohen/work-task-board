@@ -614,6 +614,62 @@ class RankedRowTests(TempBoard):
         self.assertIn("Booking product", html)
 
 
+class GroupedCardTests(unittest.TestCase):
+    """Release 1.3.0: grouped rows, sizes, the checklist card and revised cards, in the sample and on the page."""
+
+    SIZES = ("quick", "2m", "3m", "5m", "15m", "1h", "half", "days")
+
+    def open_cards(self):
+        cards = [json.loads(read(p)) for p in (REPO / "sample" / "state" / "confirm-queue").glob("*.json")]
+        return [c for c in cards if c["state"] == "open"]
+
+    def test_14_sample_cards_cover_every_group_with_a_size(self):
+        cards = self.open_cards()
+        for c in cards:
+            self.assertIn(c.get("size"), self.SIZES, c["id"])
+        kinds = {c["actor"]["kind"] for c in cards}
+        self.assertTrue({"alone", "claude", "person"} <= kinds, kinds)
+        people = {c["actor"]["who"] for c in cards if c["actor"]["kind"] in ("person", "waiting")}
+        self.assertGreaterEqual(len(people), 2, people)
+        owner = json.loads(read(REPO / "sample" / "board.config.json")).get("owner", "")
+        if owner:
+            self.assertNotIn(owner, people)
+
+    def test_14_sample_has_one_checklist_card_with_three_items(self):
+        cks = [c for c in self.open_cards() if c.get("kind") == "checklist"]
+        self.assertEqual(len(cks), 1)
+        ck = cks[0]
+        self.assertTrue(ck["id"].startswith("claude-approvals-"), ck["id"])
+        self.assertEqual(ck["actor"], {"kind": "claude"})
+        keys = [x["key"] for x in ck["items"]]
+        self.assertEqual(len(keys), 3)
+        self.assertEqual(len(keys), len(set(keys)))
+        for x in ck["items"]:
+            self.assertTrue(x["short"] and x["recommendation"], x)
+
+    def test_14_sample_has_a_card_revised_after_a_comment(self):
+        rev = [c for c in self.open_cards() if c.get("revisedAt") and c.get("yourComments")]
+        self.assertTrue(rev)
+        for c in rev:
+            self.assertGreater(c["revisedAt"], c["createdAt"])
+            self.assertEqual(c["comment"], "")
+            for x in c["yourComments"]:
+                self.assertTrue(x["text"] and x["at"], x)
+
+    def test_14_sample_ranked_rows_have_subtitles(self):
+        brief = json.loads(read(REPO / "sample" / "state" / "brief-today.json"))
+        for x in brief["ranked"]:
+            self.assertTrue(0 < len(x.get("sub", "")) <= 40, x)
+
+    def test_14_page_has_groups_totals_and_the_checklist(self):
+        page = read(PAGE)
+        for marker in ('id="rankT"', "function groupOf(", "function groupHead(", "function checklistHtml(",
+                       "data-apply=", "skipped", "yourComments", "revisedAt", 'STORE_KEY + ":groups"', "function cardParts("):
+            self.assertIn(marker, page, marker)
+        for size in self.SIZES:
+            self.assertIn('%s: ' % (size if size.isalpha() else '"%s"' % size), page.split("const SIZE_MIN", 1)[1].split("\n", 1)[0], size)
+
+
 class DocsTests(unittest.TestCase):
     def test_05_every_placeholder_is_named_in_setup(self):
         setup = read(REPO / "setup.md")

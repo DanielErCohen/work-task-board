@@ -81,7 +81,8 @@ One prepared decision. The file name is the `id`.
 | `id` | Lower-case words joined by hyphens, ending in the date. The same item keeps its id in every run. |
 | `title` | Plain words, no task ID. |
 | `short` | The row title in Today, ranked, at most 40 characters. Without it the page shortens `title`. |
-| `actor` | Whose move it is, as on a summary. Optional. |
+| `actor` | Whose move it is, as on a summary. The page groups the rows of Today, ranked by it: one group per person in `who` (kinds `person` and `waiting`), one Claude group (kind `claude`, and every checklist card) and one You alone group for the rest. Never the owner as `who`: a card only the owner acts on is `alone`. |
+| `size` | The time the card asks of you, set by rule: `2m` read and confirm (a ready draft, a yes or no, an Apply all checklist), `5m` pick between options with the evidence on the card, `15m` read a linked document or thread first, `1h` your own thinking or writing, `half` or `days` a work block you run yourself. A card whose recommendation carries a real counter-argument is at least `5m`. The page also reads `2m`, `3m`, `5m` and `quick` (2 minutes), and adds the sizes up in each group header and in the Today, ranked header. |
 | `question` | What it is and what is left to decide. Two sentences at most. |
 | `recommendation` | What Claude would do and what confirming causes. |
 | `recAction` | `add`, `merge`, `covered`, `drop` or `answer`. A label for the job and the weekly review; the page does not read it. |
@@ -95,28 +96,33 @@ One prepared decision. The file name is the `id`.
 | `urgent` | `true` only for a deadline today. |
 | `dueBy`, `priority`, `urgencyNote` | The date a decision is needed, 1 to 3, and at most six words of reason. The page sorts open cards by `urgent`, `dueBy`, `priority`, then age. |
 | `person` | The `name` of the brief entry the card belongs to, exactly as written there. The page links the card from that person's meeting row. Optional. |
-| `kind` | `approve` (one click decides), `send` (you send something yourself) or `think` (read or judge first). Shown inside the card. Optional. The page itself writes `kind: "task"` on the cards it makes for task rows; see below. |
+| `kind` | `approve` (one click decides), `send` (you send something yourself), `think` (read or judge first) or `checklist` (see below). Shown inside the card. Optional. The page itself writes `kind: "task"` on the cards it makes for task rows; see below. |
 | `unblocks` | Under ten words on what your answer starts. Shown inside the card. Optional. |
 | `prepared` | What Claude checked, one line each. Shown under "What I checked". |
-| `visual` | A list of blocks; see below. |
+| `visual` | A list of blocks, or one block; see below. |
 | `ready`, `needs` | 0 to 100, and the things only you can supply beyond picking an option. |
 | `options` | Two or three of `{key, label, detail, recommended}`, four on a message card. Without options the page offers Confirm and Drop it. |
 | `state` | `open`, then `answered` (set by the page), then `applied` (set by the job). |
 | `answer`, `choice`, `comment`, `answeredAt` | Written by the page. `answer` is `confirm` (with `choice` set to an option key), `change` (a comment alone, or Other) or `drop`. |
 | `appliedAt`, `result` | Written by the job: when it applied the answer and one sentence on what changed. |
-| `createdAt`, `preparedAt`, `updatedAt` | UTC ISO times. |
+| `createdAt`, `preparedAt`, `updatedAt` | UTC ISO times. `createdAt` stays the time the card first went up. |
+| `revisedAt` | UTC ISO time Claude last revised the card. Shown as "revised" next to "added". Optional. |
+| `yourComments` | The owner's earlier comments on the card, `[{text, at}]`, written when Claude revises a card after a comment and puts it back open. The page shows "Revised after your comment", with the words on hover, and starts the comment box empty. Optional. |
+| `items`, `skipped` | Checklist cards only; see below. |
 | `boardSync` | `pending` while the local file is newer than the board copy. Local file only. |
 
 Every open card is a row in Today, ranked: first in the order of `brief.ranked`, then the cards it does not name, sorted as above. A card stays in its row until it is answered.
 
 A task row in Today, ranked opens as a card too. When you answer it, the page writes a card with the id `tk-<dayDate>-<task ID>`, `kind: "task"`, `relatedTask` set, `meeting: "Today, ranked"` and one of four choices: `claude` (Claude does it: the job writes its work into the task as `Work for Claude:`), `me` (you do it today: the job adds your comment as a note), `done` (closes the task with your comment as the note) or `later` (it leaves today's list). The job applies it like any other card.
 
+**Checklist card** (`kind: "checklist"`, `id` `claude-approvals-<date>`, `actor` `{"kind": "claude"}`): the approvals for Claude's own housekeeping of one day, as one card. `items` is a list of `{key, short, title, size, question, recommendation, visual, prepared}`, one per change. The page draws one line per item with a checkbox, ticked by default; each line opens to the item's own body. The main button reads "Apply all 3", or "Apply 2 of 3" when one is unticked; it writes `answer: "confirm"` and `skipped`, the keys of the unticked items. "Send the comment only" sends a comment as a `change` answer. Undo brings the ticks back.
+
 Visual blocks, by `type`:
 
 | Type | Fields | Use |
 |---|---|---|
 | `draft` | `title`, `to`, `text` | A message ready to send or copy. |
-| `table` | `title`, `columns`, `rows` (lists of cells) | A comparison. A cell that holds one of these words is drawn as a coloured tag: `yes`, `no`, `partly`, `maybe`, `done`, `open`, `free`, `taken`, `now`, `next`. |
+| `table` | `title`, `columns`, `rows` (lists of cells); a block with `columns` and no `type` is drawn as a table | A comparison. A cell that holds one of these words is drawn as a coloured tag: `yes`, `no`, `partly`, `maybe`, `done`, `open`, `free`, `taken`, `now`, `next`. |
 | `slots` | `title`, `weeks` (column heads), `rows` of `{key, label, note, cells}`; a cell is `free`, `taken`, `maybe`, or one of the tag words of `table` | Scheduling. |
 | `timeline` | `title`, `points` of `{when, state, label}` with state `done`, `now` or `next` | A sequence of events. |
 | `bars` | `title`, `unit`, `rows` of `{label, value, note}` | Counts. |
@@ -149,7 +155,7 @@ Written by the first run of the day. The page shows it while its day (`dayDate`,
 | `dayDate` | `YYYY-MM-DD`, the day the meeting rows are for. Today on the morning run. |
 | `reminders` | Up to three one-sentence lines on what is specific to the day. Shown in a box above everything else. |
 | `note` | The first reminder, or empty. Shown when `reminders` is missing. |
-| `ranked` | Today, ranked, in order: `{ref, rank, rule, why}`. `ref` is `task:<ID>` or `card:<card id>`; `rule` names the ranking rule that placed it (Outside date, Someone waits, Project weight, Smaller first, Untouched); `why` is one sentence shown under the row title. At most eight entries. Open cards it does not name follow below it. |
+| `ranked` | Today, ranked, in order: `{ref, rank, rule, why, sub}`. `ref` is `task:<ID>` or `card:<card id>`; `rule` names the ranking rule that placed it (Outside date, Someone waits, Project weight, Smaller first, Untouched); `sub` is a subtitle of a few words shown in full under the row title (without it the row shows the rule); `why` is one sentence shown inside the opened row, after the rule. At most eight entries. Open cards it does not name follow below it. |
 | `learned` | One sentence on what yesterday's reordering taught, or empty. Shown under the list heading. |
 | `top` | Read only when `ranked` is missing, as the first rows: up to three of `{taskId, title, why}`. Boards from before 1.2.0 still write it. |
 | `people` | The day's meetings in time order: `{name, meeting, start, end, when, with, note, met, owe, ask, decide}`. `start` and `end` are `HH:MM`. An entry whose three lists are empty shows as a plain row with `note` or "nothing prepared". `with` lists the full names of a group meeting. |
@@ -166,8 +172,8 @@ Example:
  "reminders": ["The monthly metrics Steve Walker asked for are a day late; the weekly is at 14:00."],
  "note": "The weekly with Steve Walker is today at 14:00, and the monthly metrics he asked for are a day late.",
  "ranked": [
-  {"ref": "task:T010", "rank": 1, "rule": "Outside date", "why": "A day late; the weekly with Steve Walker is at 14:00."},
-  {"ref": "card:greg-open-items-message-2026-03-10", "rank": 2, "rule": "Someone waits", "why": "Greg Lewis's answers settle the contract term before 2026-03-11."}
+  {"ref": "card:metrics-page-layout-2026-03-10", "rank": 1, "rule": "Outside date", "why": "The page Steve Walker asked for is a day late; the weekly is at 14:00.", "sub": "A day late, weekly at 14:00"},
+  {"ref": "card:greg-open-items-message-2026-03-10", "rank": 2, "rule": "Someone waits", "why": "Greg Lewis's answers settle the contract term before 2026-03-11.", "sub": "Gates the contract term"}
  ],
  "learned": "",
  "people": [

@@ -539,8 +539,12 @@ label textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
 .rkhead:hover { background: var(--bg-warm); }
 .rkmain { display: grid; gap: 2px; min-width: 0; }
 .rkttl { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rksub { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rksub { font-size: 13px; color: var(--text-muted); white-space: normal; overflow-wrap: anywhere; }
 .rksub b { font-weight: 600; color: var(--text-body); }
+/* Inside an opened row: the ranking's rule and full reason, and the stamps of when the card was added and revised. */
+.cq-why { margin: 0 0 6px; color: var(--text-body); }
+.cq-why b { font-weight: 600; }
+.revpill { font-size: 12px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--pj2-bg); color: var(--text-body); border: 1px dashed var(--border); cursor: help; }
 .rktags { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
 .rkdate { width: 82px; text-align: right; flex: none; }
 .rkdate .date.over { color: var(--bad-dark); font-weight: 500; }
@@ -555,6 +559,34 @@ body.rkdrag { user-select: none; cursor: grabbing; }
 .rkbody .cq-item { padding: 12px 0 0; border-top: 0; }
 .rklearn { margin: 0; font-size: 13.5px; color: var(--text-body); overflow-wrap: anywhere; }
 .rklearn .ml { margin-right: 6px; }
+/* Groups: Today, ranked folds into one block per person who waits, one for Claude and one for You alone. */
+.rkgrp { border-top: 1px solid var(--divider); min-width: 0; }
+.rkgrp:first-child { border-top: 0; }
+details.grp { min-width: 0; }
+.grphead { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 16px 10px 14px; background: var(--bg); min-width: 0; }
+.grphead::-webkit-details-marker { display: none; }
+.grphead::before { content: ""; border-style: solid; border-width: 5.5px 0 5.5px 8px; border-color: transparent transparent transparent var(--text-muted); transition: transform .12s var(--ease-out); flex: none; }
+details.grp[open] > .grphead::before { transform: rotate(90deg); }
+details.grp[open] > .grphead { border-bottom: 1px solid var(--divider); }
+.grphead .act { max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.grphead .grpn { font-family: var(--mono); font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.grphead .sep, .rkt .sep { color: var(--divider); }
+.grphead .grpsub { flex: 1 1 100%; padding-left: 16px; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; min-width: 0; }
+details.grp[open] > .grphead .grpsub { display: none; }
+.rkg-list > .rk:first-child { border-top: 0; }
+/* Checklist card: one line per item with a checkbox, ticked by default; each line opens to the full item. */
+.cklist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--divider); border-radius: 14px; max-width: 76ch; min-width: 0; }
+.ckrow { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 12px; border-top: 1px dashed var(--divider); min-width: 0; }
+.ckrow:first-child { border-top: 0; }
+.ckrow input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--primary); }
+.ckfold { min-width: 0; }
+.ckfold > summary { list-style: none; cursor: pointer; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.ckfold > summary::-webkit-details-marker { display: none; }
+.ckfold > summary::before { content: ""; border-style: solid; border-width: 5px 0 5px 7px; border-color: transparent transparent transparent var(--text-muted); transition: transform .12s var(--ease-out); flex: none; }
+.ckfold[open] > summary::before { transform: rotate(90deg); }
+.ckfold > summary .ot { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.ckrow.off .ckfold > summary .ot { text-decoration: line-through; color: var(--text-muted); font-weight: 500; }
+.ckfold > .cq-body { margin-top: 8px; }
 .cq-body > .cq-title { margin-top: -2px; }
 .dlinks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
 .dlinks .tt { font-weight: 500; text-decoration-color: var(--divider); }
@@ -562,7 +594,6 @@ body.rkdrag { user-select: none; cursor: grabbing; }
   .rkhead { grid-template-columns: 18px minmax(0, 1fr); padding-inline: 10px 12px; align-items: start; }
   .rktags { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }
   .rkdate { width: auto; text-align: left; }
-  .rksub { white-space: normal; }
   .rkbody { padding-inline: 12px; }
 }
 /* Reminders to read first: a dark block with "I have read them" until they are ticked, then one quiet line that
@@ -686,7 +717,7 @@ body.rkdrag { user-select: none; cursor: grabbing; }
 
   <div class="topsecs" id="topSecs">
   <section class="group" id="rankSec" aria-label="Today, ranked">
-    <h2>Today, ranked <span class="n" id="rankN"></span></h2>
+    <h2>Today, ranked <span class="n" id="rankN"></span><span class="n rkt" id="rankT"></span></h2>
     <p class="rklearn" id="rankLearn" hidden></p>
     <ol class="cq rk-list" id="rankList"><li class="cq-empty">Loading what is waiting for you…</li></ol>
   </section>
@@ -800,7 +831,7 @@ body.rkdrag { user-select: none; cursor: grabbing; }
   const prepKey = (who, kind, x) => "p-" + hash([who, kind, x.taskId || "", x.short || x.text || ""].join("|"));
   const prepItems = new Map();
   const tabFromHash = () => (location.hash === "#people" ? "people" : location.hash === "#projects" ? "projects" : "tasks");
-  const state = { tab: tabFromHash(), brief: null, confirm: new Map(), pick: {}, cqOpen: {}, doneOpen: false, tasks: new Map(), prep: new Map(), person: null, view: { umb: "", ...load() }, q: "", open: null, editing: null, canWrite: false, db: null, loaded: false, setup: null, setupSeen: false, setupOpen: false, setupEdit: new Set(), setupDraft: {}, setupDoneOpen: false,
+  const state = { tab: tabFromHash(), brief: null, confirm: new Map(), pick: {}, ckOff: {}, cqOpen: {}, doneOpen: false, tasks: new Map(), prep: new Map(), person: null, view: { umb: "", ...load() }, q: "", open: null, editing: null, canWrite: false, db: null, loaded: false, setup: null, setupSeen: false, setupOpen: false, setupEdit: new Set(), setupDraft: {}, setupDoneOpen: false,
     projects: null, rankLocal: null, remRead: new Map(), remMsg: "", seen: new Map() };
   const $ = (id) => document.getElementById(id);
   const localToday = () => { const d = new Date(), p2 = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
@@ -828,8 +859,12 @@ body.rkdrag { user-select: none; cursor: grabbing; }
     const label = { alone: "You alone", claude: "Unblocks Claude", person: f ? `Unblocks ${f}` : "", waiting: f ? `Waiting on ${f}` : "" }[a.kind];
     return label ? `<span class="act act-${esc(a.kind)}"${a.who ? ` title="${esc(a.who)}"` : ""}>${esc(label)}</span>` : "";
   }
-  const SIZE_LABEL = { "15m": "15 min", "1h": "1 h", half: "half day", days: "days" };
+  const SIZE_LABEL = { quick: "2 min", "2m": "2 min", "3m": "3 min", "5m": "5 min", "15m": "15 min", "1h": "1 h", half: "half day", days: "days" };
   const sizeChip = (s) => (SIZE_LABEL[s] ? `<span class="size">${SIZE_LABEL[s]}</span>` : "");
+  // Size totals: minutes per size (half a day counts 4 hours, days counts 8); an unknown or missing size counts 0.
+  const SIZE_MIN = { quick: 2, "2m": 2, "3m": 3, "5m": 5, "15m": 15, "1h": 60, half: 240, days: 480 };
+  const sizeMin = (s) => SIZE_MIN[String(s || "").trim()] || 0;
+  const fmtMin = (m) => (m >= 60 ? (m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60}h`) : `${m}m`);
   // Project pill: one of six colours, picked from the name, so a project keeps its colour everywhere.
   const projPill = (n) => { const k = String(n || "").trim(); if (!k || k === "none") return ""; const l = k[0].toUpperCase() + k.slice(1); let h = 0; for (const ch of k.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `<span class="proj pj${h % 6}" title="${esc(k)}">${esc(l)}</span>`; };
 
@@ -954,7 +989,7 @@ body.rkdrag { user-select: none; cursor: grabbing; }
   // Open cards, by urgency: flagged urgent, the nearest "decide by" date, priority (1 to 3), then the oldest. A task card
   // (kind "task", written when a task row of Today, ranked is answered) is never an open card of its own.
   const openCards = () => [...state.confirm.values()].filter((c) => (c.state || "open") === "open" && c.kind !== "task").sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0) || String(a.dueBy || "9").localeCompare(String(b.dueBy || "9")) || (Number(a.priority) || 2) - (Number(b.priority) || 2) || String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
-  // Today, ranked: one list. First the brief's ranked entries ({ref: "task:T004" | "card:<id>", rank, rule, why}) in rank
+  // Today, ranked: one list. First the brief's ranked entries ({ref: "task:T004" | "card:<id>", rank, rule, why, sub}) in rank
   // order, then every open card the brief does not rank, in urgency order. A closed task, a card that is no longer open
   // and a task row answered today are left out. Without a ranked list (before the first morning run, or a brief from an
   // older kit) the brief's top list (written by kits before 1.2.0) stands in, else up to five open tasks by date and priority.
@@ -973,8 +1008,8 @@ body.rkdrag { user-select: none; cursor: grabbing; }
       .map(({ r }) => {
         const ref = r.ref.trim(), m = ref.match(/^(task|card):(.+)$/);
         if (!m || seen.has(ref)) return null;
-        if (m[1] === "task") { const t = state.tasks.get(m[2]), tk = state.confirm.get(`tk-${day}-${m[2]}`); if (!t || !OPEN.includes(t.status) || (tk && tk.state !== "open")) return null; seen.add(ref); return { ref, rule: S(r.rule), why: S(r.why), t }; }
-        const c = state.confirm.get(m[2]); if (!c || (c.state || "open") !== "open" || c.kind === "task") return null; seen.add(ref); return { ref, rule: S(r.rule), why: S(r.why), c };
+        if (m[1] === "task") { const t = state.tasks.get(m[2]), tk = state.confirm.get(`tk-${day}-${m[2]}`); if (!t || !OPEN.includes(t.status) || (tk && tk.state !== "open")) return null; seen.add(ref); return { ref, rule: S(r.rule), why: S(r.why), sub: S(r.sub), t }; }
+        const c = state.confirm.get(m[2]); if (!c || (c.state || "open") !== "open" || c.kind === "task") return null; seen.add(ref); return { ref, rule: S(r.rule), why: S(r.why), sub: S(r.sub), c };
       }).filter(Boolean);
     for (const c of openCards()) { const ref = "card:" + c.id; if (!seen.has(ref)) { seen.add(ref); list.push({ ref, rule: "", why: "", c }); } }
     // A row dragged to a new place keeps that place for as long as this brief is the current one.
@@ -1069,7 +1104,7 @@ body.rkdrag { user-select: none; cursor: grabbing; }
       const rows = arr(v.rows).map((r) => `<tr><td>${r.key ? `<span class="k">${esc(r.key)}</span>` : ""}<b>${esc(r.label)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ""}</td>${arr(r.cells).map((x) => `<td>${slotCell(x)}</td>`).join("")}</tr>`).join("");
       return `<div class="vz">${head}<div class="vz-scroll"><table><thead><tr><th></th>${arr(v.weeks).map((w) => `<th>${esc(w)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
     }
-    if (v.type === "table") {
+    if (v.type === "table" || (!v.type && Array.isArray(v.columns))) {
       const rows = arr(v.rows).map((r) => `<tr>${arr(r).map((x) => `<td>${slotCell(x)}</td>`).join("")}</tr>`).join("");
       return `<div class="vz">${head}<div class="vz-scroll"><table><thead><tr>${arr(v.columns).map((w) => `<th>${esc(w)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
     }
@@ -1096,40 +1131,132 @@ body.rkdrag { user-select: none; cursor: grabbing; }
     return (label ? `<span class="pill ${hot ? "urgent" : "p-Low"}">${esc(label)}</span>` : "") + (c.urgencyNote ? `<span class="unote">${esc(c.urgencyNote)}</span>` : "");
   }
   const KIND_TAG = { approve: "One click", send: "You send it", think: "Needs your read" };
+  // The owner's earlier comments on this card: `yourComments` [{text, at}], or, on an open card Claude sent back,
+  // the `comment` and `answeredAt` left from the previous round.
+  const pastComments = (c) => {
+    const own = Array.isArray(c.yourComments) ? c.yourComments.filter((x) => x && x.text) : [];
+    if (own.length) return own;
+    return (c.state || "open") === "open" && c.comment && c.answeredAt ? [{ text: c.comment, at: c.answeredAt }] : [];
+  };
+  // Three times, kept apart: when the source happened or the card was added, when Claude last revised it, and the
+  // comment it was revised after, readable on hover.
+  function stamps(c) {
+    const out = [];
+    if (c.sourceAt) out.push(`<span class="date">from ${esc(fmtWhen(c.sourceAt))}</span>`);
+    if (c.createdAt) out.push(`<span class="date">added ${esc(fmtWhen(c.createdAt))}</span>`);
+    if (c.revisedAt && c.revisedAt !== c.createdAt) out.push(`<span class="date">revised ${esc(fmtWhen(c.revisedAt))}</span>`);
+    const pc = pastComments(c);
+    if (pc.length) {
+      const tip = pc.map((x) => `${x.at ? fmtWhen(x.at) + ": " : ""}${x.text}`).join("\n\n");
+      out.push(`<span class="revpill" tabindex="0" title="${esc(tip)}">Revised after your comment${pc.length > 1 ? ` (${pc.length})` : ""}</span>`);
+    }
+    return out.join("");
+  }
+  // `visual` is a list of blocks or a single block; anything else draws nothing.
+  const visList = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : v && typeof v === "object" ? [v] : []);
+  // The body shared by a card, a ranked task row and a checklist line: question, visual blocks, what Claude checked,
+  // recommendation. `extraVis` adds blocks the page builds itself (a ranked task row's details).
+  function cardParts(c, extraVis) {
+    const vs = [...visList(c.visual), ...visList(extraVis)];
+    const vis = vs.length ? `<div class="cq-vis">${vs.map(visualHtml).join("")}</div>` : "";
+    // `ready` is a number from 0 to 100. A sentence written there by mistake is never drawn as 0%: it joins the checked list.
+    const readyIsNum = c.ready != null && String(c.ready).trim() !== "" && Number.isFinite(Number(c.ready));
+    const readyText = !readyIsNum && typeof c.ready === "string" && c.ready.trim() ? [c.ready.trim()] : [];
+    const prep = [...readyText, ...(Array.isArray(c.prepared) ? c.prepared : typeof c.prepared === "string" && c.prepared.trim() ? [c.prepared] : [])];
+    const chk = prep.length ? `<details class="cq-chk"><summary>What I checked (${prep.length})</summary><ul>${prep.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : "";
+    const q = c.question ? `<p class="cq-q">${esc(c.question)}</p>` : "";
+    const rec = c.recommendation ? `<div class="cq-rec"><span class="ml">Recommendation</span><p>${esc(c.recommendation)}</p></div>` : "";
+    return { q, vis, chk, rec, readyIsNum };
+  }
+  // A checklist card (kind "checklist", one a day for Claude's own housekeeping): one line per item, ticked by
+  // default, each opening to the same body a card has. Unticked keys live in state.ckOff until the card is answered;
+  // "Apply" writes them as `skipped`. An answered card shows what was skipped.
+  const ckItems = (c) => (Array.isArray(c.items) ? c.items.filter((x) => x && typeof x === "object") : []).map((x, i) => ({ ...x, key: S(x.key) || `item-${i + 1}` }));
+  const ckOff = (id) => state.ckOff[id] || (state.ckOff[id] = new Set());
+  const ckSkipped = (c) => (c.state === "answered" || c.state === "applied" ? new Set(Array.isArray(c.skipped) ? c.skipped.map(String) : []) : ckOff(c.id));
+  const applyLabel = (on, n) => (on === n ? `Apply all ${n}` : `Apply ${on} of ${n}`);
+  function checklistHtml(c) {
+    const id = esc(c.id), off = ckSkipped(c), live = state.canWrite && (c.state || "open") === "open";
+    return `<ul class="cklist">${ckItems(c).map((x) => {
+      const k = `${c.id}::${x.key}`, on = !off.has(x.key), p = cardParts(x);
+      const full = x.short && x.title && x.short !== x.title ? `<h3 class="cq-title">${esc(x.title)}</h3>` : "";
+      return `<li class="ckrow${on ? "" : " off"}"><input type="checkbox" data-ck="${id}" data-key="${esc(x.key)}" ${on ? "checked" : ""} ${live ? "" : "disabled"} aria-label="Include: ${esc(x.short || x.title || x.key)}"><details class="ckfold" data-cqf="${esc(k)}" ${state.cqOpen[k] ? "open" : ""}><summary><span class="ot">${esc(x.short || x.title || x.key)}</span>${sizeChip(x.size)}</summary><div class="cq-body">${full}${p.q}${p.vis}${p.chk}${p.rec}</div></details></li>`;
+    }).join("")}</ul>`;
+  }
   function confirmItemHtml(c, i, o = {}) {
     const id = esc(c.id), u = safeUrl(c.sourceUrl || "");
     const src = c.meeting ? (u ? `<a href="${u}" target="_blank" rel="noopener">${esc(c.meeting)}</a>` : esc(c.meeting)) : "";
-    const top = `<div class="cq-top">${urgencyTag(c)}${KIND_TAG[c.kind] ? `<span class="cat">${KIND_TAG[c.kind]}</span>` : ""}${c.lane ? `<span class="cat">${esc(c.lane)}</span>` : ""}${src ? `<span>${src}</span>` : ""}${c.relatedTask && state.tasks.has(c.relatedTask) ? `<button type="button" class="tlink" data-open="${esc(c.relatedTask)}">${esc(c.relatedTask)}</button>` : ""}${c.sourceAt ? `<span class="date">${esc(fmtWhen(c.sourceAt))}</span>` : c.createdAt ? `<span class="date">added ${esc(fmtWhen(c.createdAt))}</span>` : ""}</div>`;
+    const top = `<div class="cq-top">${urgencyTag(c)}${KIND_TAG[c.kind] ? `<span class="cat">${KIND_TAG[c.kind]}</span>` : ""}${c.lane ? `<span class="cat">${esc(c.lane)}</span>` : ""}${src ? `<span>${src}</span>` : ""}${c.relatedTask && state.tasks.has(c.relatedTask) ? `<button type="button" class="tlink" data-open="${esc(c.relatedTask)}">${esc(c.relatedTask)}</button>` : ""}${stamps(c)}</div>`;
     const ctxLine = c.context ? `<p class="cq-ctx">${esc(c.context)}</p>` : "";
-    const vis = Array.isArray(c.visual) && c.visual.length ? `<div class="cq-vis">${c.visual.map(visualHtml).join("")}</div>` : "";
-    const chk = Array.isArray(c.prepared) && c.prepared.length ? `<details class="cq-chk"><summary>What I checked (${c.prepared.length})</summary><ul>${c.prepared.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : "";
+    const { q, vis, chk, rec, readyIsNum } = cardParts(c, o.extraVis);
     // "You confirm" lists only what the owner must supply beyond picking an option; a bare "your choice" says nothing.
     const needs = (Array.isArray(c.needs) ? c.needs : []).filter((x) => !/^\s*(your (choice|confirmation|go)|which option)\s*\.?\s*$/i.test(String(x)));
-    const showBar = c.ready != null && c.ready !== "" && (needs.length || pct(c.ready) < 100);
+    const showBar = readyIsNum && (needs.length || pct(c.ready) < 100);
     const ready = showBar || needs.length ? `<div class="cq-ready">${showBar ? `<div class="rl"><span class="vbar"><i style="width:${pct(c.ready)}%"></i></span><span>Claude can take this to <b>${pct(c.ready)}%</b></span></div>` : ""}${needs.length ? `<div><span class="ml">You confirm</span><ul>${needs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div>` : "";
-    const rec = c.recommendation ? `<div class="cq-rec"><span class="ml">Recommendation</span><p>${esc(c.recommendation)}</p></div>` : "";
+    const isCk = c.kind === "checklist" && ckItems(c).length > 0;
+    const ck = isCk ? checklistHtml(c) : "";
+    const ckN = isCk ? ckItems(c).length : 0, ckOn = isCk ? ckItems(c).filter((x) => !ckSkipped(c).has(x.key)).length : 0;
     // Picking an option only selects it. Nothing is saved until Send, which carries the option and the comment together.
     const own = Array.isArray(c.options) ? c.options.filter((o) => o && o.key && o.label) : [];
     const opts = own.length ? own : [{ key: "confirm", label: "Confirm", detail: "Do what the recommendation says.", recommended: true }, { key: "drop", label: "Drop it", detail: "Nothing is tracked." }];
     const picked = state.pick[c.id] || "";
     const pick = `<div class="optwrap"><div class="opts" role="group" aria-label="Options">${opts.map((o) => `<button type="button" class="opt${o.recommended ? " rec" : ""}${picked === o.key ? " sel" : ""}" aria-pressed="${picked === o.key}" data-pick="${esc(o.key)}" data-cid="${id}">${o.recommended ? '<span class="tag">Recommended</span>' : ""}<b>${own.length ? `<span class="k">${esc(o.key)}</span>` : ""}${esc(o.label)}</b>${o.detail ? `<small>${esc(o.detail)}</small>` : ""}</button>`).join("")}</div><button type="button" class="opt-other${picked === "__other" ? " sel" : ""}" aria-pressed="${picked === "__other"}" data-pick="__other" data-cid="${id}">Other</button></div>`;
     const chosen = optLabel(c);
+    const skippedNote = isCk && c.state === "answered" && ckN - ckOn ? `<span>${ckN - ckOn} of ${ckN} skipped</span>` : "";
+    // The comment box starts empty: a comment from an earlier round is kept in `yourComments` and shown on hover.
     const body = c.state === "answered"
-      ? `<div class="cq-ans"><b>${esc(ANS_LABEL[c.answer] || "Answered")}${chosen ? `: ${esc(chosen)}` : ""}</b>${c.comment ? `<span>${esc(c.comment)}</span>` : ""}<span class="muted">Applied to tasks.md on the next run.</span>${state.canWrite ? `<button type="button" class="linkbtn" data-undo="${id}">Undo</button>` : ""}</div>`
-      : state.canWrite ? `${pick}<label>Comment (optional; on its own it asks for something else)<textarea id="cq-comment-${id}" placeholder="Add a note to your choice, or say what should happen instead.">${esc(c.comment || "")}</textarea></label>
-        <div class="actions"><button type="button" class="btn primary" data-send="${id}">Send</button><span class="msg" id="cq-msg-${id}"></span></div>` : "";
-    // Every card sits in a row of Today, ranked; the row is the fold, so the card shows open, with its full title when the row shows a short one.
+      ? `<div class="cq-ans"><b>${esc(ANS_LABEL[c.answer] || "Answered")}${chosen ? `: ${esc(chosen)}` : ""}</b>${skippedNote}${c.comment ? `<span>${esc(c.comment)}</span>` : ""}<span class="muted">Applied to tasks.md on the next run.</span>${state.canWrite ? `<button type="button" class="linkbtn" data-undo="${id}">Undo</button>` : ""}</div>`
+      : !state.canWrite ? ""
+      : isCk ? `<label>Comment (optional; on its own it asks for something else)<textarea id="cq-comment-${id}" placeholder="Add a note to these approvals, or say what should happen instead."></textarea></label>
+        <div class="actions"><button type="button" class="btn primary" data-apply="${id}" ${ckOn ? "" : "disabled"}>${applyLabel(ckOn, ckN)}</button><button type="button" class="btn" data-send="${id}">Send the comment only</button><span class="msg" id="cq-msg-${id}"></span></div>`
+      : `${pick}<label>Comment (optional; on its own it asks for something else)<textarea id="cq-comment-${id}" placeholder="Add a note to your choice, or say what should happen instead."></textarea></label>
+        <div class="actions"><button type="button" class="btn primary" data-send="${id}">Send</button><span class="msg" id="cq-msg-${id}"></span></div>`;
+    // Every card sits in a row of Today, ranked; the row is the fold, so the card shows open, with its full title when
+    // the row shows a short one, and the ranking's rule and full reason when the brief gives them.
     const fullTitle = (c.short && c.short !== c.title) || o.withTitle ? `<h3 class="cq-title">${esc(c.title)}</h3>` : "";
-    const inner = `${fullTitle}${top}${c.unblocks ? `<p class="cq-ctx">Unblocks: ${esc(c.unblocks)}</p>` : ""}${ctxLine}${c.question ? `<p class="cq-q">${esc(c.question)}</p>` : ""}${vis}${chk}${ready}${rec}${body}`;
+    const why = o.why ? `<p class="cq-why">${o.why.rule ? `<b>${esc(o.why.rule)}</b>: ` : ""}${esc(o.why.why)}</p>` : "";
+    const inner = `${fullTitle}${top}${why}${c.unblocks ? `<p class="cq-ctx">Unblocks: ${esc(c.unblocks)}</p>` : ""}${ctxLine}${q}${vis}${chk}${ck}${ready}${rec}${body}`;
     return `<article class="cq-item" data-cq="${id}"><div class="cq-body">${inner}</div></article>`;
   }
   const dueTag = (d) => (isDay(d) ? `<span class="date ${d < today ? "over" : daysTo(d) <= 1 ? "soon" : ""}">${esc(fmtDay(d))}</span>` : "");
+
+  // Groups: the rows of Today, ranked fold into one group per person who waits (actor kind "person" or "waiting",
+  // by actor.who, else the card's `person`), one "Claude" group (actor kind "claude", and every checklist card), and
+  // one "You alone" group for the rest, including a missing actor and the owner named as `who`. A group sits where
+  // its highest-ranked row sits; inside it the order is unchanged. Each group's fold is kept in this browser.
+  const G_CLAUDE = { key: "claude", name: "Claude", kind: "claude" }, G_ALONE = { key: "alone", name: "You alone", kind: "alone" };
+  function groupOf(x) {
+    if (!x || typeof x !== "object") return G_ALONE;
+    if (x.kind === "checklist") return G_CLAUDE;
+    const a = x.actor && typeof x.actor === "object" ? x.actor : null, k = a ? a.kind : "";
+    if (k === "claude") return G_CLAUDE;
+    if (k === "person" || k === "waiting") {
+      const who = S(a.who) || S(x.person);
+      if (who && who.toLowerCase() !== OWNER.toLowerCase()) return { key: "p:" + who.toLowerCase(), name: who, kind: k };
+    }
+    return G_ALONE;
+  }
+  function groupList(list, itemOf) {
+    const m = new Map();
+    for (const x of list) { const g = groupOf(itemOf(x)); if (!m.has(g.key)) m.set(g.key, { ...g, items: [] }); m.get(g.key).items.push(x); }
+    return [...m.values()];
+  }
+  const G_KEY = STORE_KEY + ":groups";
+  let gOpen = (() => { try { return JSON.parse(localStorage.getItem(G_KEY) || "{}") || {}; } catch { return {}; } })();
+  const gIs = (k) => (k in gOpen ? !!gOpen[k] : true);
+  // Header: "<Name> · <n> card(s) · ~<total>", the name in the actor tag's colours. Folded, it lists the short titles.
+  function groupHead(g, itemOf) {
+    const its = g.items.map(itemOf), n = its.length, total = its.reduce((s, x) => s + sizeMin(x && x.size), 0);
+    const titles = its.map((x) => S(x && (x.short || x.title))).filter(Boolean).join(" · ");
+    return `<summary class="grphead"><span class="act act-${esc(g.kind)}" title="${esc(g.name)}">${esc(g.name)}</span><span class="grpn"><span class="sep">·</span> ${n} card${n === 1 ? "" : "s"}${total ? ` <span class="sep">·</span> ~${fmtMin(total)}` : ""}</span>${titles ? `<span class="grpsub">${esc(titles)}</span>` : ""}</summary>`;
+  }
 
   // Decided items leave the list: today's go into a folded "Today's confirmed", earlier days into the archive.
   const localDay = (iso) => { const d = new Date(iso || ""); return isNaN(d) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const decidedDay = (c) => localDay(c.answeredAt || c.appliedAt || c.createdAt);
   const decidedAt = (c) => String(c.answeredAt || c.appliedAt || c.createdAt || "");
-  const doneRow = (c) => `<li><b>${esc(c.title)}</b> · ${esc(ANS_LABEL[c.answer] || "Answered")}${optLabel(c) ? ` (${esc(optLabel(c))})` : ""}${c.comment ? ` · “${esc(c.comment)}”` : ""}${c.state === "applied" ? (c.result ? ` <span class="res">· ${esc(c.result)}</span>` : "") : ` <span class="res">· Applied to tasks.md on the next run.</span>${state.canWrite ? ` <button type="button" class="linkbtn" data-undo="${esc(c.id)}">Undo</button>` : ""}`}</li>`;
+  const ckSkipLine = (c) => { const n = c.kind === "checklist" ? ckItems(c).length : 0, k = n && Array.isArray(c.skipped) ? c.skipped.length : 0; return k ? ` · ${k} of ${n} skipped` : ""; };
+  const doneRow = (c) => `<li><b>${esc(c.title)}</b> · ${esc(ANS_LABEL[c.answer] || "Answered")}${optLabel(c) ? ` (${esc(optLabel(c))})` : ""}${esc(ckSkipLine(c))}${c.comment ? ` · “${esc(c.comment)}”` : ""}${c.state === "applied" ? (c.result ? ` <span class="res">· ${esc(c.result)}</span>` : "") : ` <span class="res">· Applied to tasks.md on the next run.</span>${state.canWrite ? ` <button type="button" class="linkbtn" data-undo="${esc(c.id)}">Undo</button>` : ""}`}</li>`;
 
   function renderConfirm() { renderTop(); }
   function renderConfirmInner() {
@@ -1222,8 +1349,8 @@ body.rkdrag { user-select: none; cursor: grabbing; }
 
   // Project of a card: its related task's category, else its own lane.
   const cardProj = (c) => { const t = c.relatedTask && state.tasks.get(c.relatedTask); return t ? catOf(t) : c.lane || ""; };
-  // Drag to reorder: the grip moves a row anywhere in the list (with the mouse, a finger, or the arrow keys on a
-  // focused grip). The new order holds for this brief, and each move is a rankfeedback document the morning run reads.
+  // Drag to reorder: the grip moves a row within its group (with the mouse, a finger, or the arrow keys on a
+  // focused grip); its place is counted over the whole list. The new order holds for this brief, and each move is a rankfeedback document the morning run reads.
   async function rankMoved(ref, from, to) {
     const b = briefNow(), dayDate = (b && (b.dayDate || b.date)) || today, at = new Date().toISOString();
     const id = `rf-${dayDate}-${ref.replace(/[^A-Za-z0-9_-]+/g, "_")}-${Date.now()}`;
@@ -1236,8 +1363,8 @@ body.rkdrag { user-select: none; cursor: grabbing; }
     // Only the main button of the first pointer drags: a right-click or a second finger never starts or replaces one.
     if (e.button !== 0 || !e.isPrimary || rkDrag) return;
     e.preventDefault();
-    const li = g.closest("li.rk"), list = $("rankList");
-    rkDrag = { li, list, ref: li.dataset.rank, from: [...list.querySelectorAll(":scope > li.rk")].indexOf(li), id: e.pointerId };
+    const li = g.closest("li.rk"), list = li.parentElement;
+    rkDrag = { li, list, ref: li.dataset.rank, from: [...$("rankList").querySelectorAll("li.rk")].indexOf(li), id: e.pointerId };
     li.classList.add("dragging"); document.body.classList.add("rkdrag");
     try { g.setPointerCapture(e.pointerId); } catch {}
   });
@@ -1258,7 +1385,7 @@ body.rkdrag { user-select: none; cursor: grabbing; }
   const rkDrop = (e) => {
     if (!rkDrag || e.pointerId !== rkDrag.id) return;
     const d = rkDrag; rkDrag = null; d.li.classList.remove("dragging"); document.body.classList.remove("rkdrag");
-    const order = [...d.list.querySelectorAll(":scope > li.rk")].map((x) => x.dataset.rank), to = order.indexOf(d.ref);
+    const order = [...$("rankList").querySelectorAll("li.rk")].map((x) => x.dataset.rank), to = order.indexOf(d.ref);
     if (to === d.from || to < 0) { renderTop(); return; }
     if (state.rankLocal) state.rankLocal.order = order;
     renderTop();
@@ -1279,8 +1406,12 @@ body.rkdrag { user-select: none; cursor: grabbing; }
     const g = e.target.closest?.(".rkgrip");
     if (!g || !state.canWrite || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     e.preventDefault();
-    const order = rankedItems().map((x) => x.ref), ref = g.closest("li.rk").dataset.rank, k = order.indexOf(ref), j = e.key === "ArrowUp" ? k - 1 : k + 1;
-    if (k < 0 || j < 0 || j >= order.length) return;
+    // The arrow keys swap the row with its neighbour in the same group, as a drag would.
+    const items = rankedItems(), order = items.map((x) => x.ref), ref = g.closest("li.rk").dataset.rank, k = order.indexOf(ref);
+    if (k < 0) return;
+    const gk = groupOf(items[k].t || items[k].c).key, mates = items.map((x, n) => (groupOf(x.t || x.c).key === gk ? n : -1)).filter((n) => n >= 0);
+    const at = mates.indexOf(k), j = mates[e.key === "ArrowUp" ? at - 1 : at + 1];
+    if (j == null) return;
     [order[k], order[j]] = [order[j], order[k]];
     state.rankLocal.order = order;
     renderTop();
@@ -1293,25 +1424,36 @@ body.rkdrag { user-select: none; cursor: grabbing; }
     if (rkDrag) return;
     const learned = b && typeof b.learned === "string" ? b.learned.trim() : "";
     $("rankN").textContent = items.length || "";
+    // The list's total size sits in the header ("Today, ranked 7 · ~1h 20m").
+    const rankTotal = items.reduce((s, x) => s + sizeMin((x.t || x.c).size), 0);
+    $("rankT").innerHTML = rankTotal ? ` <span class="sep">·</span> ~${esc(fmtMin(rankTotal))}` : "";
     $("rankLearn").hidden = !items.length || !learned;
     $("rankLearn").innerHTML = learned ? `<span class="ml">Learned</span>${esc(learned)}` : "";
     if (!state.loaded) return;
     if (!items.length) { $("rankList").innerHTML = '<li class="cq-empty"><b>Nothing is waiting for you.</b> The morning run ranks the day\'s tasks and cards here.</li>'; return; }
-    $("rankList").innerHTML = items.map((x, i) => {
+    // A task row opens to its summary's details as bullets (the "Next:" line is the recommendation). Built here, not
+    // on the card, so an answer writes the same document as before.
+    const taskVis = (t) => { const d = (Array.isArray(t.details) ? t.details : []).map(String).filter((s) => s.trim() && !/^Next:\s*/.test(s)); return d.length ? { type: "bullets", title: "Task details", items: d } : null; };
+    const rows = items.map((x, i) => {
       const grip = state.canWrite ? `<span class="rkgrip" role="button" tabindex="0" aria-label="Move row ${i + 1}: drag, or use the up and down arrow keys" title="Drag to reorder"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></span>` : "<span></span>";
-      // Line one: the short title (at most 40 characters), else the title. Line two: the rule and reason the brief
-      // gives, else the full title, else the first sentence of the description or the card's context.
+      // Line one: the short title (at most 40 characters), else the title. Line two, never cut: the brief's `sub` (a few
+      // words), else its rule, else the full title, else the first sentence of the description or the card's context.
+      // The rule and the full reason sit inside the opened row.
       const full = x.t ? x.t.title : x.c.title, ttl = x.t ? x.t.short || x.t.title : x.c.short || x.c.title;
-      const subTxt = x.why || x.rule ? "" : ttl !== full ? full : firstOf(x.t ? x.t.description : x.c.context || x.c.question);
-      const sub = x.why || x.rule
-        ? `<span class="rksub">${x.rule ? `<b>${esc(x.rule)}</b>${x.why ? ": " : ""}` : ""}${esc(x.why)}</span>`
-        : subTxt ? `<span class="rksub">${esc(subTxt)}</span>` : "";
+      const subTxt = x.sub || x.rule || (ttl !== full ? full : firstOf(x.t ? x.t.description : x.c.context || x.c.question));
+      const sub = subTxt ? `<span class="rksub">${esc(subTxt)}</span>` : "";
+      const whyFull = x.why ? { rule: x.rule, why: x.why } : null;
       const tags = x.t
-        ? `${actorTag(x.t.actor)}${projPill(catOf(x.t))}<span class="rkdate">${dueTag(x.t.due)}</span>`
-        : `${actorTag(x.c.actor)}${projPill(cardProj(x.c))}<span class="rkdate">${dueTag(x.c.dueBy)}</span>`;
+        ? `${actorTag(x.t.actor)}${sizeChip(x.t.size)}${projPill(catOf(x.t))}<span class="rkdate">${dueTag(x.t.due)}</span>`
+        : `${actorTag(x.c.actor)}${sizeChip(x.c.size)}${projPill(cardProj(x.c))}<span class="rkdate">${dueTag(x.c.dueBy)}</span>`;
       const head = `${grip}<span class="rkmain"><span class="rkttl" title="${esc(full)}">${esc(ttl)}</span>${sub}</span><span class="rktags">${tags}</span>`;
       const c = x.t ? taskCard(x.t, b) : x.c;
-      return `<li class="rk" data-rank="${esc(x.ref)}"><details class="rkfold" data-cqf="${esc(c.id)}" ${state.cqOpen[c.id] || state.pick[c.id] ? "open" : ""}><summary class="rkhead">${head}</summary><div class="rkbody">${confirmItemHtml(c, i, { inRank: true, withTitle: ttl !== full })}</div></details></li>`;
+      return { x, html: `<li class="rk" data-rank="${esc(x.ref)}"><details class="rkfold" data-cqf="${esc(c.id)}" ${state.cqOpen[c.id] || state.pick[c.id] ? "open" : ""}><summary class="rkhead">${head}</summary><div class="rkbody">${confirmItemHtml(c, i, { inRank: true, withTitle: ttl !== full, why: whyFull, extraVis: x.t ? taskVis(x.t) : null })}</div></details></li>` };
+    });
+    // Rows fold into groups by who waits; a group takes the place of its highest-ranked row.
+    $("rankList").innerHTML = groupList(rows, (r) => r.x.t || r.x.c).map((g) => {
+      const gk = "rank|" + g.key;
+      return `<li class="rkgrp"><details class="grp" data-gk="${esc(gk)}" ${gIs(gk) ? "open" : ""}>${groupHead(g, (r) => r.x.t || r.x.c)}<ol class="rk-list rkg-list">${g.items.map((r) => r.html).join("")}</ol></details></li>`;
     }).join("");
   }
   // A task row of Today, ranked opens as a card of the same shape: context, recommendation, options, comment, Send.
@@ -1326,10 +1468,10 @@ body.rkdrag { user-select: none; cursor: grabbing; }
   function taskCard(t, b) {
     const day = dayOf(b), id = `tk-${day}-${t.id}`, saved = state.confirm.get(id);
     const next = (Array.isArray(t.details) ? t.details : []).map(String).find((x) => /^Next:\s*/.test(x));
-    const dec = t.decision && t.decision.text ? t.decision : null;
-    const ctx = dec ? `${dec.date ? fmtDay(dec.date) + ": " : ""}${dec.text}` : t.description || "";
+    // The opened row shows the task's description; its last decision stays in the side panel.
+    const ctx = t.description || "";
     const claudeFirst = !!(t.actor && t.actor.kind === "claude");
-    const base = { id, virtual: true, title: t.title, short: t.short || "", actor: t.actor || null, dueBy: t.due, relatedTask: t.id, lane: t.category || "", context: ctx,
+    const base = { id, virtual: true, title: t.title, short: t.short || "", actor: t.actor || null, size: t.size || "", dueBy: t.due, relatedTask: t.id, lane: t.category || "", context: ctx,
       question: "What happens next?", recommendation: next ? next.replace(/^Next:\s*/, "") : "", options: TASK_OPTS(claudeFirst), state: "open" };
     return saved ? { ...base, ...saved, id, virtual: true } : base;
   }
@@ -1344,16 +1486,18 @@ body.rkdrag { user-select: none; cursor: grabbing; }
     if (!ds) return;
     if (ds.cqf) state.cqOpen[ds.cqf] = e.target.open;
     if ("sd" in ds) state.setupDoneOpen = e.target.open;
+    if (ds.gk) { gOpen[ds.gk] = e.target.open; try { localStorage.setItem(G_KEY, JSON.stringify(gOpen)); } catch {} }
     if (ds.pk) { (pOpen.map = pOpen.map || {})[ds.pk] = e.target.open; try { localStorage.setItem(P_KEY, JSON.stringify(pOpen)); } catch {} }
   }, true);
 
-  async function answerItem(id, answer, choice) {
+  // `extra` carries a checklist card's `skipped` keys; every other answer writes exactly the fields below.
+  async function answerItem(id, answer, choice, extra) {
     const ta = $("cq-comment-" + id), msg = $("cq-msg-" + id);
     const comment = (ta?.value || "").trim();
     if (answer === "change" && !comment) { msg.className = "msg err"; msg.textContent = "Write what should happen instead, then press Send."; ta?.focus(); return; }
     state.cqJump = true;
     const v = !state.confirm.has(id) ? virtCard(id) : null;
-    const ans = { state: "answered", answer, choice: choice || "", comment, answeredAt: new Date().toISOString() };
+    const ans = { state: "answered", answer, choice: choice || "", comment, answeredAt: new Date().toISOString(), ...(extra || {}) };
     try {
       if (v) { const { virtual, ...doc } = v; await state.db.doc("confirm/" + id).set({ ...doc, ...ans, kind: "task", createdAt: ans.answeredAt, meeting: "Today, ranked" }); }
       else await state.db.doc("confirm/" + id).update(ans);
@@ -1373,7 +1517,10 @@ body.rkdrag { user-select: none; cursor: grabbing; }
     return own ? answerItem(id, "confirm", key) : answerItem(id, key === "drop" ? "drop" : "confirm");
   }
   async function undoItem(id) {
-    try { await state.db.doc("confirm/" + id).update({ state: "open", answer: "", choice: "", answeredAt: "" }); } catch {}
+    // Undoing a checklist answer brings back the ticks it was sent with and clears its `skipped`.
+    const c = state.confirm.get(id), isCk = c && c.kind === "checklist";
+    if (isCk) state.ckOff[id] = new Set(Array.isArray(c.skipped) ? c.skipped.map(String) : []);
+    try { await state.db.doc("confirm/" + id).update({ state: "open", answer: "", choice: "", answeredAt: "", ...(isCk ? { skipped: [] } : {}) }); } catch {}
   }
 
   function dueClass(t) {
@@ -1892,6 +2039,16 @@ body.rkdrag { user-select: none; cursor: grabbing; }
     if (ta) { e.preventDefault(); tickItems([...prepItems.entries()].filter(([k, v]) => v.name === ta.dataset.tickall && !state.prep.has(k)).map(([k]) => k), true); return; }
     const pn = e.target.closest("[data-person]");
     if (pn) { e.preventDefault(); drawerNote(pn, "person:" + pn.dataset.person); state.person = pn.dataset.person; state.open = null; state.setupOpen = false; state.editing = null; render(); return; }
+    const ap = e.target.closest("[data-apply]");
+    if (ap) {
+      const id = ap.dataset.apply, c = state.confirm.get(id);
+      if (ap.disabled || !c) return;
+      const off = ckOff(id), its = ckItems(c);
+      if (!its.some((x) => !off.has(x.key))) return;
+      delete state.pick[id];
+      answerItem(id, "confirm", "", { skipped: its.filter((x) => off.has(x.key)).map((x) => x.key) });
+      return;
+    }
     const sd = e.target.closest("[data-send]");
     if (sd) { sendItem(sd.dataset.send); return; }
     const an = e.target.closest("[data-answer]");
@@ -1974,6 +2131,15 @@ body.rkdrag { user-select: none; cursor: grabbing; }
     }
   }
   document.addEventListener("change", (e) => { const el = e.target.closest?.("[data-fld]"); if (el) saveField(el); });
+  // A checklist tick changes the line and the Apply button in place; nothing is saved until Apply.
+  document.addEventListener("change", (e) => {
+    const cb = e.target.closest?.("[data-ck]"); if (!cb) return;
+    const id = cb.dataset.ck, off = ckOff(id), c = state.confirm.get(id);
+    if (cb.checked) off.delete(cb.dataset.key); else off.add(cb.dataset.key);
+    cb.closest(".ckrow")?.classList.toggle("off", !cb.checked);
+    const its = c ? ckItems(c) : [], on = its.filter((x) => !off.has(x.key)).length;
+    document.querySelectorAll("[data-apply]").forEach((b) => { if (b.dataset.apply === id) { b.disabled = !on; b.textContent = applyLabel(on, its.length); } });
+  });
   document.addEventListener("keydown", (e) => {
     const el = e.target.closest?.("input[data-fld]");
     if (el && e.key === "Enter" && !e.isComposing) { e.preventDefault(); el.blur(); }

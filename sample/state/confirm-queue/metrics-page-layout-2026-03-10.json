@@ -1,0 +1,89 @@
+{
+ "state": "open",
+ "answer": "",
+ "choice": "",
+ "comment": "",
+ "answeredAt": "",
+ "appliedAt": "",
+ "result": "",
+ "id": "metrics-page-layout-2026-03-10",
+ "title": "Approve the layout of the monthly metrics page for Steve Walker",
+ "short": "Approve the metrics page layout",
+ "actor": {
+  "kind": "alone"
+ },
+ "size": "5m",
+ "question": "The one-page draft for Steve Walker now opens with the no-show rate, as you asked. The figures are February's, from the analytics export.",
+ "recommendation": "Approve the layout: Claude then fills the page and puts it on a card before the weekly at 14:00.",
+ "recAction": "answer",
+ "lane": "general",
+ "relatedTask": "T010",
+ "origin": "meeting",
+ "meeting": "Weekly, Steve and Megan, 2026-03-02",
+ "sourceUrl": "",
+ "context": "You asked yesterday at 17:05 for the no-show rate first. Nothing since.",
+ "urgent": true,
+ "dueBy": "2026-03-10",
+ "priority": 1,
+ "urgencyNote": "the weekly is at 14:00",
+ "prepared": [
+  "Read February's figures from the analytics export of 2026-03-09.",
+  "Checked the no-show rate against the clinic reports: both say 7.4%."
+ ],
+ "visual": [
+  {
+   "type": "bars",
+   "title": "February, in the new order",
+   "unit": "%",
+   "rows": [
+    {
+     "label": "No-show rate",
+     "value": 7.4,
+     "max": 100,
+     "note": "first, as asked"
+    },
+    {
+     "label": "Activation",
+     "value": 62,
+     "max": 100
+    },
+    {
+     "label": "Retention",
+     "value": 48,
+     "max": 100
+    }
+   ]
+  }
+ ],
+ "ready": 90,
+ "needs": [],
+ "options": [
+  {
+   "key": "A",
+   "label": "Approve the layout",
+   "detail": "Claude fills the page and puts it on a card before the weekly.",
+   "recommended": true
+  },
+  {
+   "key": "B",
+   "label": "Change the order",
+   "detail": "Say the order in the comment; the layout comes back as a revised card."
+  },
+  {
+   "key": "C",
+   "label": "Drop it",
+   "detail": "No page; the task stays open."
+  }
+ ],
+ "yourComments": [
+  {
+   "text": "Put the no-show rate first; Steve asks about it every time.",
+   "at": "2026-03-09T17:05:00Z"
+  }
+ ],
+ "createdAt": "2026-03-09T16:30:00Z",
+ "preparedAt": "2026-03-10T07:46:00Z",
+ "revisedAt": "2026-03-10T07:46:00Z",
+ "kind": "think",
+ "person": "Steve Walker"
+}

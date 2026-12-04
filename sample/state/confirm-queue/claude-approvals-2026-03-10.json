@@ -1,0 +1,67 @@
+{
+ "state": "open",
+ "answer": "",
+ "choice": "",
+ "comment": "",
+ "answeredAt": "",
+ "appliedAt": "",
+ "result": "",
+ "id": "claude-approvals-2026-03-10",
+ "title": "Approve Claude's housekeeping for 2026-03-10",
+ "short": "Approve Claude's housekeeping",
+ "actor": {
+  "kind": "claude"
+ },
+ "size": "5m",
+ "kind": "checklist",
+ "question": "Three small changes Claude made or wants to make in the board folder. Untick any you do not want, then apply.",
+ "recommendation": "Apply all three: none of them sends, deletes outside the scratch folder or changes a task's status.",
+ "recAction": "answer",
+ "lane": "general",
+ "relatedTask": "",
+ "meeting": "Board housekeeping, 2026-03-10",
+ "sourceUrl": "",
+ "urgent": false,
+ "dueBy": "",
+ "priority": 3,
+ "urgencyNote": "",
+ "items": [
+  {
+   "key": "summaries",
+   "short": "Refresh two stale summaries",
+   "title": "Rewrite the summaries of the provider task and the rescheduling launch from their newest notes",
+   "size": "2m",
+   "question": "Both summaries are older than the notes of 2026-03-09.",
+   "recommendation": "Rewrite both from the notes; nothing else changes.",
+   "prepared": [
+    "`sync_tasks.py stale` listed the two tasks on 2026-03-10 at 07:40."
+   ]
+  },
+  {
+   "key": "scratch",
+   "short": "Clear last week's scratch folder",
+   "title": "Delete the scratch folder of the week of 2026-03-02",
+   "size": "2m",
+   "question": "It holds 14 exported board copies from last week's runs.",
+   "recommendation": "Delete it: the newest export is kept in `board/out/`.",
+   "visual": {
+    "type": "bullets",
+    "title": "What goes",
+    "items": [
+     "14 board exports from 2026-03-02 to 2026-03-06",
+     "No task, card or note"
+    ]
+   }
+  },
+  {
+   "key": "label",
+   "short": "Rename the lane \"misc\" to \"general\"",
+   "title": "Rename the card lane \"misc\" to \"general\" on two old cards",
+   "size": "2m",
+   "question": "Two decided cards still carry the old lane name, so the Projects tab counts them apart.",
+   "recommendation": "Rename the lane on both; their answers stay as they are."
+  }
+ ],
+ "createdAt": "2026-03-10T07:46:00Z",
+ "preparedAt": "2026-03-10T07:46:00Z"
+}

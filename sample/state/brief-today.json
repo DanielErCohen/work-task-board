@@ -89,34 +89,39 @@
  ],
  "ranked": [
   {
-   "ref": "task:T010",
+   "ref": "card:metrics-page-layout-2026-03-10",
    "rank": 1,
    "rule": "Outside date",
-   "why": "A day late; the weekly with Steve Walker is at 14:00."
+   "why": "The page Steve Walker asked for is a day late; the weekly is at 14:00.",
+   "sub": "A day late, weekly at 14:00"
   },
   {
    "ref": "card:greg-open-items-message-2026-03-10",
    "rank": 2,
    "rule": "Someone waits",
-   "why": "Greg Lewis's answers settle the contract term before 2026-03-11."
+   "why": "Greg Lewis's answers settle the contract term before 2026-03-11.",
+   "sub": "Gates the contract term"
   },
   {
    "ref": "task:T003",
    "rank": 3,
    "rule": "Outside date",
-   "why": "Due tomorrow; each clinic misses about 3 appointments a week."
+   "why": "Due tomorrow; each clinic misses about 3 appointments a week.",
+   "sub": "Due tomorrow"
   },
   {
    "ref": "card:usability-test-slot-2026-03-10",
    "rank": 4,
    "rule": "Someone waits",
-   "why": "Erin Bennett holds three mornings; you meet her at 09:30."
+   "why": "Erin Bennett holds three mornings; you meet her at 09:30.",
+   "sub": "You meet Erin at 09:30"
   },
   {
    "ref": "task:T002",
    "rank": 5,
    "rule": "Project weight",
-   "why": "Critical launch on 2026-03-13."
+   "why": "Critical launch on 2026-03-13.",
+   "sub": "Launch on 2026-03-13"
   }
  ],
  "learned": ""
