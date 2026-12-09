@@ -17,6 +17,14 @@
    - statusLabels:     optional display names, or {}.
    Whatever you set here, set the same in board.config.json ("statuses", "open_statuses",
    "new_status"), or the sync check will reject rows.
+
+   Teams (optional). Leave [] to have none.
+   - teams:            the teams you work with, in the order the page lists them, each
+                       { name: "Checkout", members: ["Full Name", "Full Name"], lead: "Full Name" }
+                       (lead is optional). Write each member's full name as cards and tasks write it.
+                       The page then shows a filter bar (Everyone, one pill per team, a Person list) and
+                       a Group by: Person | Team switch over Today, ranked. Board document meta/teams
+                       ({ teams: [...], changedAt }), when it exists, wins over this list.
    --------------------------------------------------------------------------------------------- */
 window.BOARD_CONFIG = {
   owner: "Your Name",
@@ -29,7 +37,8 @@ window.BOARD_CONFIG = {
   openStatuses: ["In Review", "In Progress", "Postponed", "Pending others", "Planning", "Not started"],
   newStatus: "Not started",
   parkedStatus: "Postponed",
-  statusLabels: { "In Progress": "Working on now", "Postponed": "Started, postponed" }
+  statusLabels: { "In Progress": "Working on now", "Postponed": "Started, postponed" },
+  teams: []
 };
 </script>
 <style>
@@ -133,8 +142,27 @@ button { cursor: pointer; }
 select.f { border: 1px solid var(--border); border-radius: var(--r-btn); padding: 8px 10px; background: var(--card); }
 
 .group { display: grid; gap: 8px; }
+/* A status, person or umbrella group folds under its heading; the fold is kept in this browser. */
+details.group.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+details.group.fold > summary::-webkit-details-marker { display: none; }
+details.group.fold > summary::before { content: ""; border-style: solid; border-width: 5px 0 5px 7px; border-color: transparent transparent transparent var(--text-muted); transition: transform .12s var(--ease-out); flex: none; }
+details.group.fold[open] > summary::before { transform: rotate(90deg); }
+details.group.fold[open] { display: grid; gap: 8px; }
 .list { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
-.row, .head { display: grid; grid-template-columns: var(--cols); gap: 12px; align-items: center; padding: 10px 16px; }
+/* With many columns on a narrow desktop window, the task table scrolls sideways inside its box. */
+#groups { grid-template-columns: minmax(0, 1fr); }
+#groups > *, details.group.fold { min-width: 0; }
+details.group.fold[open] { grid-template-columns: minmax(0, 1fr); }
+#groups .list { overflow-x: auto; overflow-y: hidden; }
+#groups .list > .head, #groups .list > .item { min-width: var(--cols-min, 0); }
+.row, .head { display: grid; grid-template-columns: var(--cols); gap: 8px; align-items: center; padding: 10px 16px; }
+/* Column headings sort the task tables: a click sorts by that column, a second click reverses it. */
+.hsort { all: unset; cursor: pointer; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsort:hover, .hsort.on { color: var(--text); }
+.hsort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* Who and size share one column: whose move it is above, the size below. */
+.whoc { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.whoc > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .head { background: var(--surface); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); padding-block: 7px; }
 .row { border-top: 1px solid var(--divider); width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-bottom: 0; }
 .head + .item .row { border-top: 0; }
@@ -157,12 +185,14 @@ select.f { border: 1px solid var(--border); border-radius: var(--r-btn); padding
 .stc { font-size: 12px; color: var(--text-body); white-space: nowrap; }
 .refc { font-size: 12px; color: var(--accent-dark); white-space: nowrap; }
 .dirty { font-size: 11px; font-weight: 600; color: var(--accent-dark); background: var(--accent-light); padding: 2px 6px; border-radius: var(--r-tag); white-space: nowrap; }
-@media (max-width: 760px) {
+@media (max-width: 980px) {
+  #groups .list > .head, #groups .list > .item { min-width: 0; }
   .head { display: none; }
   .row { display: flex; flex-wrap: wrap; gap: 6px 10px; }
   .row .title { flex: 1 0 calc(100% - 60px); order: -1; }
   .row .tid { order: -2; width: 44px; }
   .row .date[data-l]::before { content: attr(data-l) " "; font-family: var(--font); color: var(--text-muted); }
+  .row .whoc { flex-direction: row; align-items: center; }
 }
 
 [hidden] { display: none !important; }
@@ -574,6 +604,31 @@ details.grp[open] > .grphead { border-bottom: 1px solid var(--divider); }
 .grphead .grpsub { flex: 1 1 100%; padding-left: 16px; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; min-width: 0; }
 details.grp[open] > .grphead .grpsub { display: none; }
 .rkg-list > .rk:first-child { border-top: 0; }
+/* Teams and people filter: one line under the header. The pills scroll sideways inside their own row on a phone. */
+.fbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; min-width: 0; }
+.fpills { display: flex; gap: 6px; align-items: center; flex: 1 1 320px; min-width: 0; overflow-x: auto; padding: 3px 2px; scrollbar-width: thin; }
+.fpill { flex: none; border: 1px solid var(--border); background: var(--card); border-radius: var(--r-pill); padding: 5px 12px; font-size: 13px; font-weight: 500; color: var(--text-body); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.fpill .c { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
+.fpill:hover { border-color: var(--primary); }
+.fpill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+.fpill[aria-pressed="true"] .c { color: var(--on-primary); opacity: .85; }
+.fpill .fx { font-size: 15px; line-height: 1; margin-left: 2px; }
+.fperson { display: flex; gap: 6px; align-items: center; flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.fsel { max-width: 100%; min-width: 0; font-size: 13px; padding: 6px 10px; }
+.fsel.on { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+.fclr { padding: 4px 10px; }
+.fhid { margin: 0; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
+.fhid .linkbtn { padding: 0 2px; }
+.rkhd { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; min-width: 0; }
+.gby { display: inline-flex; gap: 2px; align-items: center; font-size: 12.5px; color: var(--text-muted); }
+.gby .gbl { margin-right: 6px; }
+.gbb { border: 1px solid var(--border); background: var(--card); padding: 3px 10px; font-size: 12.5px; color: var(--text-body); }
+.gbb:first-of-type { border-radius: var(--r-pill) 0 0 var(--r-pill); }
+.gbb:last-of-type { border-radius: 0 var(--r-pill) var(--r-pill) 0; margin-left: -1px; }
+.gbb[aria-pressed="true"] { background: var(--primary-light); border-color: var(--primary); color: var(--text); font-weight: 600; position: relative; }
+.gbb[disabled] { opacity: .5; cursor: default; }
+.act-team { background: var(--primary-light); color: var(--primary-dark); }
+.act-other { background: var(--surface); color: var(--text-body); }
 /* Checklist card: one line per item with a checkbox, ticked by default; each line opens to the full item. */
 .cklist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--divider); border-radius: 14px; max-width: 76ch; min-width: 0; }
 .ckrow { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 12px; border-top: 1px dashed var(--divider); min-width: 0; }
@@ -708,6 +763,7 @@ details.grp[open] > .grphead .grpsub { display: none; }
       <button class="btn primary" id="newBtn" type="button" hidden>New task</button>
     </div>
   </header>
+  <nav class="fbar" id="peopleBar" aria-label="Whose rows to show" hidden></nav>
   <section id="nowNote" aria-label="Reminders" hidden></section>
   <p class="sr-only" id="remLive" aria-live="polite"></p>
   <section class="group" id="archiveSec" aria-label="Confirmed archive" hidden>
@@ -717,9 +773,10 @@ details.grp[open] > .grphead .grpsub { display: none; }
 
   <div class="topsecs" id="topSecs">
   <section class="group" id="rankSec" aria-label="Today, ranked">
-    <h2>Today, ranked <span class="n" id="rankN"></span><span class="n rkt" id="rankT"></span></h2>
+    <div class="rkhd"><h2>Today, ranked<span id="rankF"></span> <span class="n" id="rankN"></span><span class="n rkt" id="rankT"></span></h2><span class="gby" id="groupBy" role="group" aria-label="Group the rows by" hidden></span></div>
     <p class="rklearn" id="rankLearn" hidden></p>
     <ol class="cq rk-list" id="rankList"><li class="cq-empty">Loading what is waiting for you…</li></ol>
+    <p class="fhid" id="rankHid" hidden></p>
   </section>
   <section class="group" id="daySec" aria-label="The day">
     <h2>The day <span class="n" id="dayDate"></span></h2>
@@ -755,6 +812,7 @@ details.grp[open] > .grphead .grpsub { display: none; }
           <option value="priority">Priority, then due date</option>
           <option value="added">Newest added first</option>
           <option value="due">Due date</option>
+          <option value="col" disabled>By a column heading</option>
         </select></div>
       <div class="panelfoot"><button type="button" class="linkbtn" id="resetView">Reset to default view</button></div>
     </div>
@@ -804,26 +862,96 @@ details.grp[open] > .grphead .grpsub { display: none; }
   const raciOf = (t) => String(t.raci || "").toUpperCase().split(/[^RACI]+/).filter(Boolean).join("").split("").filter((x, i, a) => a.indexOf(x) === i);
   const PRI = { Critical: 0, High: 1, Medium: 2, Low: 3 };
   const KIND_LABEL = { meeting: "Meeting", person: "Person", project: "Project", note: "Note", artifact: "Artifact", doc: "Doc", link: "Link", file: "File", task: "Task" };
+  // The task column keeps at least 260px; the others are narrow. Who and size share the first column after it.
   const COLUMNS = [
-    { key: "added", label: "Added", width: "96px" },
-    { key: "due", label: "Due", width: "96px" },
-    { key: "category", label: "Category", width: "minmax(80px, 130px)" },
-    { key: "priority", label: "Priority", width: "78px" },
+    { key: "who", label: "Who · size", width: "128px" },
+    { key: "added", label: "Added", width: "78px" },
+    { key: "due", label: "Due", width: "78px" },
+    { key: "category", label: "Category", width: "minmax(70px, 112px)" },
+    { key: "priority", label: "Priority", width: "66px" },
     { key: "status", label: "Status", width: "120px" },
-    { key: "raci", label: "RACI", width: "58px" },
-    { key: "poc", label: "POC", width: "minmax(64px, 116px)" },
+    { key: "raci", label: "RACI", width: "44px" },
+    { key: "poc", label: "POC", width: "minmax(56px, 88px)" },
   ];
-  const DEFAULT_VIEW = { statuses: OPEN.slice(), hiddenCats: [], cols: ["added", "due", "category", "priority", "raci", "poc"], sort: "priority" };
+  const DEFAULT_VIEW = { statuses: OPEN.slice(), hiddenCats: [], cols: ["who", "added", "due", "category", "priority", "raci", "poc"], sort: "priority" };
   const STORE_KEY = "task-board-view-v1";
-  // A saved view keeps only the statuses and columns this page still knows.
-  const migrate = (v) => { v.statuses = (v.statuses || []).filter((x) => STATUSES.includes(x)); v.cols = (v.cols || []).filter((k) => COLUMNS.some((c) => c.key === k)); return v; };
+  // A saved view keeps only the statuses and columns this page still knows. A view saved before 1.4.0 gets the
+  // Who · size column once (the actor and size tags moved out of the title into it).
+  const migrate = (v) => { v.statuses = (v.statuses || []).filter((x) => STATUSES.includes(x)); v.cols = (v.cols || []).filter((k) => COLUMNS.some((c) => c.key === k));
+    if (!v.seenWho) { v.cols = ["who", ...v.cols.filter((k) => k !== "who")]; v.seenWho = true; }
+    if (!/^(priority|added|due|col:[a-z]+:(asc|desc))$/.test(String(v.sort || ""))) v.sort = "priority";
+    return v; };
   const load = () => { try { return migrate({ ...DEFAULT_VIEW, ...JSON.parse(localStorage.getItem(STORE_KEY) || "{}") }); } catch { return { ...DEFAULT_VIEW }; } };
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state.view)); } catch {} };
   // Which per-person blocks, areas and items the viewer has opened or closed; kept per brief date.
   const P_KEY = STORE_KEY + ":people";
   let pOpen = (() => { try { return JSON.parse(localStorage.getItem(P_KEY) || "{}") || {}; } catch { return {}; } })();
   const pIs = (k, def) => (pOpen.map && k in pOpen.map ? pOpen.map[k] : def);
-  const WITH_RE = /(?:^|\s)With: ((?:[^().;|]+ \((?:owe|waiting|discuss)\)(?:; )?)+)\.\s*/;
+  // <people-match> Who a row belongs to, and which team. Pure functions without page state, kept in one block so
+  // tests/test_kit.py can run it on its own in node. A row is a task or a card; its people are actor.who, person, poc,
+  // names written in raci, and the names of its "With: Full Name (kind)" line, plus those of its related task for a card.
+  // Names compare case-insensitively and trimmed. A name written as a first name only stands for the one full name seen
+  // with that first name, and only when exactly one person seen has it.
+  const PM = (() => {
+    const WITH_RE = /(?:^|\s)With: ((?:[^().;|]+ \((?:owe|waiting|discuss)\)(?:; )?)+)\.\s*/;
+    const clean = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
+    const norm = (v) => clean(v).toLowerCase();
+    // The "With:" line of a task's notes, the parser the By person tab reads.
+    const withPeople = (notes) => { const m = String(notes || "").match(WITH_RE); return m ? m[1].split(/;\s*/).map((x) => x.match(/^(.+) \((owe|waiting|discuss)\)$/)).filter(Boolean).map((x) => ({ name: x[1].trim(), kind: x[2] })) : []; };
+    // raci holds the owner's own role letters (or the roles spelled out); a board that writes names there ("A: Full Name") gives those names.
+    const raciNames = (r) => String(r ?? "").split(/[,;]/).map((x) => clean(x).replace(/^[RACI]\s*[:=-]\s*/i, "")).filter((x) => x && !/^[RACI]+$/i.test(x) && !/^(responsible|accountable|consulted|informed)$/i.test(x) && /[A-Za-zÀ-￿]{2}/.test(x));
+    function namesOf(x, taskOf) {
+      const out = [];
+      const one = (y) => {
+        if (!y || typeof y !== "object") return;
+        const add = (v) => { const n = clean(v); if (n) out.push(n); };
+        if (y.actor && typeof y.actor === "object") add(y.actor.who);
+        add(y.person); add(y.poc); raciNames(y.raci).forEach(add); withPeople(y.notes).forEach((p) => add(p.name));
+      };
+      one(x);
+      if (x && typeof x === "object" && x.relatedTask && typeof taskOf === "function") one(taskOf(String(x.relatedTask)));
+      return out;
+    }
+    // One key per person: the lower-case full name; a lone first name becomes the only full name seen with it.
+    function resolver(all) {
+      const byFirst = new Map();
+      for (const n of all) { const k = norm(n); if (!k.includes(" ")) continue; const f = k.split(" ")[0]; if (!byFirst.has(f)) byFirst.set(f, new Set()); byFirst.get(f).add(k); }
+      return (n) => { const k = norm(n); if (!k || k.includes(" ")) return k; const s = byFirst.get(k); return s && s.size === 1 ? [...s][0] : k; };
+    }
+    // Teams as written in meta/teams or the config: a name, members, an optional lead; a nameless or repeated team is left out.
+    function cleanTeams(list) {
+      const seen = new Set();
+      return (Array.isArray(list) ? list : []).filter((t) => t && typeof t === "object").map((t) => ({
+        name: clean(t.name), lead: clean(t.lead),
+        members: (Array.isArray(t.members) ? t.members : []).map(clean).filter(Boolean),
+      })).filter((t) => t.name && !seen.has(norm(t.name)) && seen.add(norm(t.name)));
+    }
+    // rows: [{ref, names}] of the open rows. Returns the people seen (with their open counts), the teams (with member keys
+    // and open counts), and keysOf/teamOf for any list of names. The owner is nobody's person.
+    function index(rows, teams, owner) {
+      const ts = cleanTeams(teams);
+      const all = [...ts.flatMap((t) => [...t.members, t.lead].filter(Boolean)), ...rows.flatMap((r) => r.names), owner || ""];
+      const key = resolver(all), me = key(owner || "");
+      // key -> the name as shown: the first form seen with a family name, written in mixed case where one is.
+      const score = (c) => (c.includes(" ") ? 2 : 0) + (c !== c.toUpperCase() && c !== c.toLowerCase() ? 1 : 0), show = new Map();
+      for (const n of all) { const k = key(n), c = clean(n), cur = show.get(k); if (k && k !== me && (!cur || score(c) > score(cur))) show.set(k, c); }
+      const keysOf = (names) => [...new Set((names || []).map(key).filter((k) => k && k !== me))];
+      const teamList = ts.map((t) => ({ key: norm(t.name), name: t.name, lead: t.lead && key(t.lead) !== me ? show.get(key(t.lead)) || t.lead : "", keys: new Set(keysOf([...t.members, t.lead].filter(Boolean))), n: 0 }));
+      const people = new Map();
+      for (const t of teamList) for (const k of t.keys) if (!people.has(k)) people.set(k, { key: k, name: show.get(k) || k, n: 0 });
+      const rowKeys = new Map();
+      for (const r of rows) {
+        const ks = keysOf(r.names); rowKeys.set(r.ref, ks);
+        for (const k of ks) { if (!people.has(k)) people.set(k, { key: k, name: show.get(k) || k, n: 0 }); people.get(k).n++; }
+        for (const t of teamList) if (ks.some((k) => t.keys.has(k))) t.n++;
+      }
+      const teamOf = (ks) => teamList.findIndex((t) => ks.some((k) => t.keys.has(k)));
+      return { key, me, keysOf, teamOf, teams: teamList, people, rowKeys };
+    }
+    return { WITH_RE, norm, withPeople, raciNames, namesOf, resolver, cleanTeams, index };
+  })();
+  // </people-match>
+  const WITH_RE = PM.WITH_RE;
   // Before you meet: a ticked item was discussed. It leaves its block at once and is saved in the board's "prep"
   // collection, so it holds across devices and the next brief can leave it out. The task behind it stays open.
   const P_CAP = Number(CONFIG.pointsShown) > 0 ? Math.floor(Number(CONFIG.pointsShown)) : 5, P_GROUPS = [["owe", "You owe"], ["ask", "Ask"], ["decide", "Decide together"]];
@@ -1231,14 +1359,15 @@ details.grp[open] > .grphead .grpsub { display: none; }
     const a = x.actor && typeof x.actor === "object" ? x.actor : null, k = a ? a.kind : "";
     if (k === "claude") return G_CLAUDE;
     if (k === "person" || k === "waiting") {
-      const who = S(a.who) || S(x.person);
-      if (who && who.toLowerCase() !== OWNER.toLowerCase()) return { key: "p:" + who.toLowerCase(), name: who, kind: k };
+      // One group per person as the filter knows them: "Erin" and "Erin Bennett" are one group, under the full name.
+      const who = S(a.who) || S(x.person), ix = pIndex(), pk = ix.key(who);
+      if (who && pk && pk !== ix.me && who.toLowerCase() !== OWNER.toLowerCase()) return { key: "p:" + pk, name: (ix.people.get(pk) || {}).name || who, kind: k };
     }
     return G_ALONE;
   }
-  function groupList(list, itemOf) {
+  function groupList(list, itemOf, gf = groupOf) {
     const m = new Map();
-    for (const x of list) { const g = groupOf(itemOf(x)); if (!m.has(g.key)) m.set(g.key, { ...g, items: [] }); m.get(g.key).items.push(x); }
+    for (const x of list) { const g = gf(itemOf(x)); if (!m.has(g.key)) m.set(g.key, { ...g, items: [] }); m.get(g.key).items.push(x); }
     return [...m.values()];
   }
   const G_KEY = STORE_KEY + ":groups";
@@ -1248,8 +1377,103 @@ details.grp[open] > .grphead .grpsub { display: none; }
   function groupHead(g, itemOf) {
     const its = g.items.map(itemOf), n = its.length, total = its.reduce((s, x) => s + sizeMin(x && x.size), 0);
     const titles = its.map((x) => S(x && (x.short || x.title))).filter(Boolean).join(" · ");
-    return `<summary class="grphead"><span class="act act-${esc(g.kind)}" title="${esc(g.name)}">${esc(g.name)}</span><span class="grpn"><span class="sep">·</span> ${n} card${n === 1 ? "" : "s"}${total ? ` <span class="sep">·</span> ~${fmtMin(total)}` : ""}</span>${titles ? `<span class="grpsub">${esc(titles)}</span>` : ""}</summary>`;
+    return `<summary class="grphead"><span class="act act-${esc(g.kind)}" title="${esc(g.name)}">${esc(g.name)}</span><span class="grpn">${g.lead ? `<span class="sep">·</span> lead ${esc(g.lead)} ` : ""}<span class="sep">·</span> ${n} card${n === 1 ? "" : "s"}${total ? ` <span class="sep">·</span> ~${fmtMin(total)}` : ""}</span>${titles ? `<span class="grpsub">${esc(titles)}</span>` : ""}</summary>`;
   }
+
+  // Teams and people filter. Teams come from board document meta/teams ({teams, changedAt}) when it exists, else from
+  // BOARD_CONFIG.teams. The bar shows when a team exists or at least 6 people appear on open rows; one choice at a
+  // time (Everyone, a team or a person), kept in this browser. While a team or a person is chosen, a row tied to
+  // nobody is hidden, with a line under the list that can show it again for that view until the choice changes.
+  const F_KEY = STORE_KEY + ":filter", GB_KEY = STORE_KEY + ":groupby";
+  const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  let filt = (() => { const v = lsGet(F_KEY); return v && (v.kind === "team" || v.kind === "person") && typeof v.key === "string" && v.key ? { kind: v.kind, key: v.key } : { kind: "all", key: "" }; })();
+  let groupBy = lsGet(GB_KEY) === "team" ? "team" : "person";
+  let showUntied = new Set();   // the views ("rank", "tasks", "projects") that show the rows tied to nobody
+  const teamsRaw = () => (state.teamsDoc && Array.isArray(state.teamsDoc.teams) ? state.teamsDoc.teams : Array.isArray(CONFIG.teams) ? CONFIG.teams : []);
+  const rowNames = (x) => PM.namesOf(x, (id) => state.tasks.get(id));
+  let pmMemo = null;
+  function pIndex() {
+    const raw = teamsRaw();
+    if (pmMemo && pmMemo.tasks === state.tasks && pmMemo.confirm === state.confirm && pmMemo.raw === raw) return pmMemo.ix;
+    const rows = [...[...state.tasks.values()].filter((t) => OPEN.includes(t.status)).map((t) => ({ ref: "task:" + t.id, names: rowNames(t) })),
+      ...openCards().map((c) => ({ ref: "card:" + c.id, names: rowNames(c) }))];
+    const ix = PM.index(rows, raw, OWNER);
+    pmMemo = { tasks: state.tasks, confirm: state.confirm, raw, ix };
+    return ix;
+  }
+  const barOn = (ix) => ix.teams.length > 0 || [...ix.people.values()].filter((p) => p.n > 0).length >= 6;
+  // The choice in force. A stored team or person this board no longer has falls back to Everyone once the data is in.
+  function curFilter() {
+    if (filt.kind === "all") return { kind: "all" };
+    const ix = pIndex();
+    if (!barOn(ix)) return { kind: "all" };
+    if (filt.kind === "team") { const t = ix.teams.find((x) => x.key === filt.key); if (t) return { kind: "team", key: t.key, name: t.name, team: t }; }
+    else { const p = ix.people.get(filt.key); if (p) return { kind: "person", key: p.key, name: p.name }; }
+    // Only once tasks, cards and meta documents have all arrived: a person seen only on a card is not lost on load.
+    if (state.loaded && state.metaSeen && state.confirmSeen) { filt = { kind: "all", key: "" }; lsSet(F_KEY, filt); }
+    return { kind: "all" };
+  }
+  const tiedKeys = (x) => pIndex().keysOf(rowNames(x));
+  function fPass(x, view, f = curFilter()) {
+    if (f.kind === "all") return true;
+    const ks = tiedKeys(x);
+    if (!ks.length) return showUntied.has(view);
+    return f.kind === "person" ? ks.includes(f.key) : ks.some((k) => f.team.keys.has(k));
+  }
+  const untiedN = (list) => (curFilter().kind === "all" ? 0 : list.filter((x) => !tiedKeys(x).length).length);
+  function hidLine(view, n) {
+    if (!n) return "";
+    const one = n === 1, shown = showUntied.has(view);
+    return `${n} ${one ? "row" : "rows"} not tied to anyone ${one ? "is" : "are"} ${shown ? "shown" : "hidden"} <span class="sep">·</span> <button type="button" class="linkbtn" data-untied="${view}">${shown ? "Hide" : "Show"} ${one ? "it" : "them"}</button>`;
+  }
+  // A By person block shows under the filter when its person is the one chosen, or a member of the team chosen.
+  const personShown = (name, f = curFilter()) => { if (f.kind === "all") return true; const k = pIndex().key(name); return f.kind === "person" ? k === f.key : f.team.keys.has(k); };
+  function setFilter(kind, key) {
+    filt = kind === "all" ? { kind: "all", key: "" } : { kind, key };
+    lsSet(F_KEY, filt); showUntied = new Set();
+    render(); renderTop();
+  }
+  function renderBar() {
+    const bar = $("peopleBar"), ix = pIndex(), on = barOn(ix);
+    bar.hidden = !on;
+    if (!on) { if (bar.dataset.html) { bar.innerHTML = ""; bar.dataset.html = ""; } return; }
+    const f = curFilter();
+    // A pill counts the rows of Today, ranked that belong to it, as the list shows them; its title adds every open task
+    // and card. The Person list counts the same way.
+    const rk = rankedItems().map((x) => tiedKeys(x.t || x.c));
+    const rkN = (has) => rk.filter((ks) => ks.some(has)).length;
+    const pill = (kind, key, label, n, all) => {
+      const act = kind === "all" ? f.kind === "all" : f.kind === kind && f.key === key, x = act && kind !== "all";
+      const tip = [n != null ? `${n} in Today, ranked; ${all} open ${all === 1 ? "task or card" : "tasks and cards"} in all` : "", x ? "Press to show everyone again" : ""].filter(Boolean).join(". ");
+      return `<button type="button" class="fpill" data-filt="${kind}" data-fkey="${esc(key)}" aria-pressed="${act}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(label)}${n != null ? ` <span class="c">· ${n}</span>` : ""}${x ? '<span class="fx" aria-hidden="true">×</span><span class="sr-only">, shown. Press to show everyone</span>' : ""}</button>`;
+    };
+    const people = [...ix.people.values()].sort((a, b) => a.name.localeCompare(b.name, LOCALE));
+    const isP = f.kind === "person";
+    const html = `<div class="fpills" role="group" aria-label="Teams">${pill("all", "", "Everyone", null)}${ix.teams.map((t) => pill("team", t.key, t.name, rkN((k) => t.keys.has(k)), t.n)).join("")}</div>`
+      + `<div class="fperson"><select class="f fsel${isP ? " on" : ""}" id="personSel" aria-label="Show one person's rows"><option value="">Person</option>${people.map((p) => `<option value="${esc(p.key)}"${isP && f.key === p.key ? " selected" : ""}>${esc(p.name)} · ${rkN((k) => k === p.key)}</option>`).join("")}</select>`
+      + `${isP ? '<button type="button" class="fpill fclr" data-filt="all" data-fkey="" aria-label="Show everyone">×</button>' : ""}</div>`;
+    if (bar.dataset.html === html) return;   // a background update with nothing new leaves the bar and its focus alone
+    const a = document.activeElement, had = a && bar.contains(a) ? (a.id === "personSel" ? "#personSel" : a.dataset && a.dataset.filt ? `[data-filt="${a.dataset.filt}"][data-fkey="${CSS.escape(a.dataset.fkey || "")}"]` : "") : "";
+    const sx = bar.querySelector(".fpills")?.scrollLeft || 0;
+    bar.dataset.html = html; bar.innerHTML = html;
+    const fp = bar.querySelector(".fpills"); if (fp) fp.scrollLeft = sx;
+    if (had) (bar.querySelector(had) || bar.querySelector('[data-filt="all"]'))?.focus({ preventScroll: true });
+  }
+  // Group by Person (default) or Team. Team grouping puts a row in the first team, in config order, that holds one of
+  // its people, else in Other people; the Claude and You alone groups stay. With a team chosen it groups by person.
+  const effGroupBy = () => (groupBy === "team" && pIndex().teams.length && curFilter().kind !== "team" ? "team" : "person");
+  function rankGroupOf(x) {
+    const g = groupOf(x);
+    if (effGroupBy() !== "team" || g === G_CLAUDE || g === G_ALONE) return g;
+    const ix = pIndex(), i = ix.teamOf(ix.keysOf(rowNames(x)));
+    if (i < 0) return { key: "t:", name: "Other people", kind: "other" };
+    const t = ix.teams[i];
+    return { key: "t:" + t.key, name: t.name, kind: "team", lead: t.lead };
+  }
+  const rankedShown = () => { const f = curFilter(); return rankedItems().filter((x) => fPass(x.t || x.c, "rank", f)); };
+  // A new order of the shown rows, with every hidden row kept in its place.
+  const mergeOrder = (shownOrder) => { const set = new Set(shownOrder); let i = 0; return rankedItems().map((x) => (set.has(x.ref) ? shownOrder[i++] : x.ref)); };
 
   // Decided items leave the list: today's go into a folded "Today's confirmed", earlier days into the archive.
   const localDay = (iso) => { const d = new Date(iso || ""); return isNaN(d) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -1269,7 +1493,8 @@ details.grp[open] > .grphead .grpsub { display: none; }
     const older = decided.filter((c) => decidedDay(c) !== todayLocal);
     $("confirmN").textContent = placed.length || "";
     renderReminders();
-    renderRanked(ranked, briefNow());
+    const rf = curFilter();
+    renderRanked(rf.kind === "all" ? ranked : ranked.filter((x) => fPass(x.t || x.c, "rank", rf)), briefNow(), untiedN(ranked.map((x) => x.t || x.c)), rf);
     // Full queue: every open card in one list, with its place in Today, ranked; a click goes to the card.
     const fold = $("queueFold"), wantOpen = pIs("queue", false);
     if (fold.open !== wantOpen) fold.open = wantOpen;
@@ -1387,7 +1612,7 @@ details.grp[open] > .grphead .grpsub { display: none; }
     const d = rkDrag; rkDrag = null; d.li.classList.remove("dragging"); document.body.classList.remove("rkdrag");
     const order = [...$("rankList").querySelectorAll("li.rk")].map((x) => x.dataset.rank), to = order.indexOf(d.ref);
     if (to === d.from || to < 0) { renderTop(); return; }
-    if (state.rankLocal) state.rankLocal.order = order;
+    if (state.rankLocal) state.rankLocal.order = mergeOrder(order);
     renderTop();
     rankMoved(d.ref, d.from, to);
   };
@@ -1407,30 +1632,37 @@ details.grp[open] > .grphead .grpsub { display: none; }
     if (!g || !state.canWrite || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     e.preventDefault();
     // The arrow keys swap the row with its neighbour in the same group, as a drag would.
-    const items = rankedItems(), order = items.map((x) => x.ref), ref = g.closest("li.rk").dataset.rank, k = order.indexOf(ref);
+    const items = rankedShown(), order = items.map((x) => x.ref), ref = g.closest("li.rk").dataset.rank, k = order.indexOf(ref);
     if (k < 0) return;
-    const gk = groupOf(items[k].t || items[k].c).key, mates = items.map((x, n) => (groupOf(x.t || x.c).key === gk ? n : -1)).filter((n) => n >= 0);
+    const gk = rankGroupOf(items[k].t || items[k].c).key, mates = items.map((x, n) => (rankGroupOf(x.t || x.c).key === gk ? n : -1)).filter((n) => n >= 0);
     const at = mates.indexOf(k), j = mates[e.key === "ArrowUp" ? at - 1 : at + 1];
     if (j == null) return;
     [order[k], order[j]] = [order[j], order[k]];
-    state.rankLocal.order = order;
+    state.rankLocal.order = mergeOrder(order);
     renderTop();
     [...document.querySelectorAll("#rankList .rkgrip")].find((x) => x.closest("li.rk").dataset.rank === ref)?.focus();
     rankMoved(ref, k, j);
   });
   // The first sentence of a text, for the line under a row's title.
   const firstOf = (v) => { const x = S(v), m = x.match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : x; };
-  function renderRanked(items, b) {
+  function renderRanked(items, b, hid = 0, f = { kind: "all" }) {
     if (rkDrag) return;
     const learned = b && typeof b.learned === "string" ? b.learned.trim() : "";
     $("rankN").textContent = items.length || "";
+    // The filter in force reads in the header ("Today, ranked · Checkout"); the switch groups by person or team.
+    $("rankF").textContent = f.kind !== "all" ? ` · ${f.name}` : "";
+    $("rankHid").hidden = !hid; $("rankHid").innerHTML = hidLine("rank", hid);
+    const hasTeams = pIndex().teams.length > 0, gb = effGroupBy(), lockT = f.kind === "team";
+    $("groupBy").hidden = !hasTeams;
+    const gbHtml = hasTeams ? `<span class="gbl">Group by:</span><button type="button" class="gbb" data-groupby="person" aria-pressed="${gb === "person"}">Person</button><button type="button" class="gbb" data-groupby="team" aria-pressed="${gb === "team"}"${lockT ? ' disabled title="One team is shown: its rows group by person"' : ""}>Team</button>` : "";
+    if ($("groupBy").dataset.html !== gbHtml) { const had = $("groupBy").contains(document.activeElement) ? document.activeElement.dataset.groupby : ""; $("groupBy").dataset.html = gbHtml; $("groupBy").innerHTML = gbHtml; if (had) $("groupBy").querySelector(`[data-groupby="${had}"]`)?.focus({ preventScroll: true }); }
     // The list's total size sits in the header ("Today, ranked 7 · ~1h 20m").
     const rankTotal = items.reduce((s, x) => s + sizeMin((x.t || x.c).size), 0);
     $("rankT").innerHTML = rankTotal ? ` <span class="sep">·</span> ~${esc(fmtMin(rankTotal))}` : "";
     $("rankLearn").hidden = !items.length || !learned;
     $("rankLearn").innerHTML = learned ? `<span class="ml">Learned</span>${esc(learned)}` : "";
     if (!state.loaded) return;
-    if (!items.length) { $("rankList").innerHTML = '<li class="cq-empty"><b>Nothing is waiting for you.</b> The morning run ranks the day\'s tasks and cards here.</li>'; return; }
+    if (!items.length) { $("rankList").innerHTML = f.kind !== "all" ? `<li class="cq-empty"><b>Nothing ranked today for ${esc(f.name)}.</b> Choose Everyone above to see the whole list.</li>` : '<li class="cq-empty"><b>Nothing is waiting for you.</b> The morning run ranks the day\'s tasks and cards here.</li>'; return; }
     // A task row opens to its summary's details as bullets (the "Next:" line is the recommendation). Built here, not
     // on the card, so an answer writes the same document as before.
     const taskVis = (t) => { const d = (Array.isArray(t.details) ? t.details : []).map(String).filter((s) => s.trim() && !/^Next:\s*/.test(s)); return d.length ? { type: "bullets", title: "Task details", items: d } : null; };
@@ -1451,7 +1683,7 @@ details.grp[open] > .grphead .grpsub { display: none; }
       return { x, html: `<li class="rk" data-rank="${esc(x.ref)}"><details class="rkfold" data-cqf="${esc(c.id)}" ${state.cqOpen[c.id] || state.pick[c.id] ? "open" : ""}><summary class="rkhead">${head}</summary><div class="rkbody">${confirmItemHtml(c, i, { inRank: true, withTitle: ttl !== full, why: whyFull, extraVis: x.t ? taskVis(x.t) : null })}</div></details></li>` };
     });
     // Rows fold into groups by who waits; a group takes the place of its highest-ranked row.
-    $("rankList").innerHTML = groupList(rows, (r) => r.x.t || r.x.c).map((g) => {
+    $("rankList").innerHTML = groupList(rows, (r) => r.x.t || r.x.c, rankGroupOf).map((g) => {
       const gk = "rank|" + g.key;
       return `<li class="rkgrp"><details class="grp" data-gk="${esc(gk)}" ${gIs(gk) ? "open" : ""}>${groupHead(g, (r) => r.x.t || r.x.c)}<ol class="rk-list rkg-list">${g.items.map((r) => r.html).join("")}</ol></details></li>`;
     }).join("");
@@ -1533,7 +1765,9 @@ details.grp[open] > .grphead .grpsub { display: none; }
   // Suggestions wherever a category is typed: the configured work areas plus the categories in use.
   const allCats = () => [...new Set([...(Array.isArray(CONFIG.categories) ? CONFIG.categories : []), CONFIG.defaultCategory, ...cats()].filter((c) => c && c !== "none"))];
 
-  function visible() {
+  // The task rows of All tasks under the status, category and search choices; visible() also applies the people filter.
+  const visible = () => { const f = curFilter(); return visibleBase().filter((t) => fPass(t, "tasks", f)); };
+  function visibleBase() {
     const q = state.q.toLowerCase();
     return [...state.tasks.values()].filter((t) =>
       state.view.statuses.includes(t.status) &&
@@ -1541,8 +1775,29 @@ details.grp[open] > .grphead .grpsub { display: none; }
       (!q || `${t.id} ${t.title} ${t.notes}`.toLowerCase().includes(q)));
   }
 
+  // A click on a table heading sorts every task table by that column ("col:<key>:asc|desc"); a second click reverses it.
+  const ACTOR_ORDER = { person: 0, waiting: 1, claude: 2, alone: 3 };
+  const colVal = (t, key) => {
+    switch (key) {
+      case "id": return Number(String(t.id).slice(1)) || 0;
+      case "title": return (t.title || "").toLowerCase();
+      case "who": return t.actor ? `${ACTOR_ORDER[t.actor.kind] ?? 4}${(t.actor.who || "").toLowerCase()}` : "9";
+      case "added": return t.opened || "9";
+      case "due": return t.due || "9";
+      case "category": return catOf(t).toLowerCase();
+      case "priority": return PRI[t.priority] ?? 9;
+      case "status": return STATUSES.indexOf(t.status);
+      case "raci": return raciOf(t).join("") || "~";
+      case "poc": return (t.poc || "~").toLowerCase();
+    }
+    return "";
+  };
+  const colSort = () => /^col:([a-z]+):(asc|desc)$/.exec(state.view.sort || "");
   function sorter() {
     const byId = (a, b) => Number(b.id.slice(1)) - Number(a.id.slice(1));
+    const cs = colSort();
+    if (cs) { const [, key, dir] = cs, m = dir === "asc" ? 1 : -1;
+      return (a, b) => { const x = colVal(a, key), y = colVal(b, key); return (x < y ? -m : x > y ? m : 0) || byId(a, b); }; }
     if (state.view.sort === "added") return (a, b) => (b.opened || "").localeCompare(a.opened || "") || byId(a, b);
     if (state.view.sort === "due") return (a, b) => (a.due || "9").localeCompare(b.due || "9") || (PRI[a.priority] ?? 9) - (PRI[b.priority] ?? 9) || byId(a, b);
     return (a, b) => (PRI[a.priority] ?? 9) - (PRI[b.priority] ?? 9) || (a.due || "9").localeCompare(b.due || "9") || byId(a, b);
@@ -1554,7 +1809,7 @@ details.grp[open] > .grphead .grpsub { display: none; }
     $("statusChips").innerHTML = STATUSES.map((s) => `<button type="button" class="chip" data-status="${esc(s)}" aria-pressed="${state.view.statuses.includes(s)}">${esc(stLabel(s))}<span class="c">${count((t) => t.status === s)}</span></button>`).join("");
     $("catChips").innerHTML = cats().map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${!state.view.hiddenCats.includes(c)}">${esc(c)}<span class="c">${count((t) => catOf(t) === c && state.view.statuses.includes(t.status))}</span></button>`).join("");
     $("colChips").innerHTML = COLUMNS.map((c) => `<button type="button" class="chip" data-col="${c.key}" aria-pressed="${state.view.cols.includes(c.key)}">${c.label}</button>`).join("");
-    $("sortSel").value = state.view.sort;
+    $("sortSel").value = colSort() ? "col" : state.view.sort;
     const d = DEFAULT_VIEW, v = state.view;
     const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
     const n = (same(v.statuses, d.statuses) ? 0 : 1) + (v.hiddenCats.length ? 1 : 0) + (same(v.cols, d.cols) ? 0 : 1) + (v.sort === d.sort ? 0 : 1);
@@ -1577,10 +1832,14 @@ details.grp[open] > .grphead .grpsub { display: none; }
   document.addEventListener("click", (e) => { if (!$("filterPanel").hidden && !e.target.closest("#filterPanel, #filterBtn")) setPanel(false); }, true);
 
   const shownCols = () => COLUMNS.filter((c) => state.view.cols.includes(c.key));
-  const gridCols = () => ["56px", "minmax(0, 1fr)", ...shownCols().map((c) => c.width)].join(" ");
+  const gridCols = () => ["44px", "minmax(200px, 1fr)", ...shownCols().map((c) => c.width)].join(" ");
+  // The narrowest a table row can be with the columns shown: padding, gaps and each column's minimum. A narrower
+  // window scrolls the table inside its own box, never the page.
+  const gridMin = () => { const ws = ["44px", "200px", ...shownCols().map((c) => c.width)]; return 32 + 8 * (ws.length - 1) + ws.reduce((n, w) => n + (parseFloat((/(\d+(?:\.\d+)?)px/.exec(w) || [0, 0])[1]) || 0), 0); };
 
   function cellHtml(t, key) {
     switch (key) {
+      case "who": return t.actor || SIZE_LABEL[t.size] ? `<span class="whoc">${actorTag(t.actor)}${sizeChip(t.size)}</span>` : '<span class="date none">–</span>';
       case "added": return `<span class="date ${t.opened ? "" : "none"}" data-l="Added">${esc(t.opened || "–")}</span>`;
       case "due": return t.due ? `<span class="date due ${dueClass(t)}" data-l="Due">${esc(t.due)}</span>` : '<span class="date none">–</span>';
       case "category": return `<span class="cat">${esc(catOf(t))}</span>`;
@@ -1599,7 +1858,7 @@ details.grp[open] > .grphead .grpsub { display: none; }
     return `<div class="item ${isOpen ? "open" : ""}" data-id="${esc(t.id)}">
       <button type="button" class="row" data-toggle="${esc(t.id)}" aria-haspopup="dialog" aria-expanded="${isOpen}">
         <span class="tid">${esc(t.id)}</span>
-        <span class="title">${actorTag(t.actor)}${esc(t.title)}${sizeChip(t.size)}${cid ? `<span class="cwait" data-jump="${esc(cid)}" title="Go to the card">card waiting</span>` : ""}${t.dirty ? '<span class="dirty">Not in tasks.md</span>' : ""}</span>
+        <span class="title">${esc(t.title)}${cid ? `<span class="cwait" data-jump="${esc(cid)}" title="Go to the card">card waiting</span>` : ""}${t.dirty ? '<span class="dirty">Not in tasks.md</span>' : ""}</span>
         ${shownCols().map((c) => cellHtml(t, c.key)).join("")}
       </button>
     </div>`;
@@ -1828,11 +2087,7 @@ details.grp[open] > .grphead .grpsub { display: none; }
   // By person: open tasks that carry a marker in their notes, "With: Name (owe|waiting|discuss); Name (kind)."
   // owe = the owner owes that person something; waiting = that person owes the owner; discuss = to raise or decide together.
   const KINDS = [["owe", "You owe"], ["waiting", "Waiting on them"], ["discuss", "To discuss or decide"]];
-  function peopleOf(t) {
-    const m = String(t.notes || "").match(WITH_RE);
-    if (!m) return [];
-    return m[1].split(/;\s*/).map((x) => x.match(/^(.+) \((owe|waiting|discuss)\)$/)).filter(Boolean).map((x) => ({ name: x[1].trim(), kind: x[2] }));
-  }
+  const peopleOf = (t) => PM.withPeople(t.notes);
   function peopleMap() {
     const by = new Map();
     for (const t of state.tasks.values()) {
@@ -1849,12 +2104,14 @@ details.grp[open] > .grphead .grpsub { display: none; }
     const sort = (a, b) => (a.due || "9").localeCompare(b.due || "9") || (PRI[a.priority] ?? 9) - (PRI[b.priority] ?? 9);
     const li = (t) => `<li><span class="date due ${t.due ? dueClass(t) : "none"}">${t.due ? esc(fmtDay(t.due)) : "no date"}</span><button type="button" class="tt" data-open="${esc(t.id)}">${esc(t.title)}</button></li>`;
     const total = (g) => g.owe.length + g.waiting.length + g.discuss.length;
+    const f = curFilter();
     const html = [...peopleMap().entries()]
+      .filter(([name]) => personShown(name, f))
       .filter(([name, g]) => !q || name.toLowerCase().includes(q) || [...g.owe, ...g.waiting, ...g.discuss].some((t) => t.title.toLowerCase().includes(q)))
       .sort((a, b) => total(b[1]) - total(a[1]) || a[0].localeCompare(b[0]))
-      .map(([name, g]) => `<section class="group"><h2>${esc(name)} <span class="n">${total(g)}</span></h2><div class="pcard">${KINDS.map(([k, label]) =>
-        `<div><h3>${label}</h3>${g[k].length ? `<ul class="duel">${g[k].sort(sort).map(li).join("")}</ul>` : '<p class="brief-note">Nothing open.</p>'}</div>`).join("")}</div></section>`).join("");
-    $("groups").innerHTML = html || '<div class="empty"><b>No open task names a person yet.</b><span>A task appears here when its notes carry a line such as "With: Full Name (owe)." The kinds are owe, waiting and discuss.</span></div>';
+      .map(([name, g]) => foldSec("pp:" + name, `${esc(name)} <span class="n">${total(g)}</span>`, `<div class="pcard">${KINDS.map(([k, label]) =>
+        `<div><h3>${label}</h3>${g[k].length ? `<ul class="duel">${g[k].sort(sort).map(li).join("")}</ul>` : '<p class="brief-note">Nothing open.</p>'}</div>`).join("")}</div>`)).join("");
+    $("groups").innerHTML = html || (f.kind !== "all" ? `<div class="empty"><b>No open task names ${f.kind === "team" ? `a member of ${esc(f.name)}` : esc(f.name)} in a With line.</b><span>Choose Everyone at the top to see every person.</span></div>` : "") || '<div class="empty"><b>No open task names a person yet.</b><span>A task appears here when its notes carry a line such as "With: Full Name (owe)." The kinds are owe, waiting and discuss.</span></div>';
   }
   // Projects tab: one card per project, grouped by umbrella. Status, next milestone and an attention line come from
   // board document meta/projects when it exists; the page works out the rest from the tasks: overdue, waiting on
@@ -1869,7 +2126,7 @@ details.grp[open] > .grphead .grpsub { display: none; }
   }
   const taskOrder = (a, b) => (isDay(a.due) ? 0 : 1) - (isDay(b.due) ? 0 : 1) || String(a.due || "").localeCompare(String(b.due || "")) || (PRI[a.priority] ?? 9) - (PRI[b.priority] ?? 9) || a.id.localeCompare(b.id);
   function projInfo(p) {
-    const all = [...state.tasks.values()].filter((t) => catOf(t) === p.name);
+    const f = curFilter(), all = [...state.tasks.values()].filter((t) => catOf(t) === p.name && fPass(t, "projects", f));
     const open = all.filter((t) => OPEN.includes(t.status)).sort(taskOrder);
     const over = open.filter((t) => isDay(t.due) && t.due < today);
     const waiting = open.filter((t) => t.status === "Pending others" || (t.actor && t.actor.kind === "waiting"));
@@ -1913,7 +2170,9 @@ details.grp[open] > .grphead .grpsub { display: none; }
     $("ubar").innerHTML = umbs.length ? `<button type="button" class="chip" data-umb="" aria-pressed="${!cur}">All<span class="c">${projList().length}</span></button>` + groups.filter((g) => g.umbrella).map((g) => `<button type="button" class="chip" data-umb="${esc(g.umbrella)}" aria-pressed="${cur === g.umbrella}">${esc(g.umbrella)}<span class="c">${g.projects.length}</span></button>`).join("") : "";
     $("ubar").hidden = !umbs.length;
     const q = state.q.toLowerCase();
-    const match = (p) => !q || `${p.name} ${p.umbrella} ${p.status || ""}`.toLowerCase().includes(q) || [...state.tasks.values()].some((t) => catOf(t) === p.name && OPEN.includes(t.status) && `${t.id} ${t.title}`.toLowerCase().includes(q));
+    const f = curFilter();
+    // Under the people filter a project shows when one of its open tasks belongs to the team or person chosen.
+    const match = (p) => (f.kind === "all" || projInfo(p).open.length) && (!q || `${p.name} ${p.umbrella} ${p.status || ""}`.toLowerCase().includes(q) || [...state.tasks.values()].some((t) => catOf(t) === p.name && OPEN.includes(t.status) && `${t.id} ${t.title}`.toLowerCase().includes(q)));
     const full = new Map(((state.projects && Array.isArray(state.projects.projects)) ? state.projects.projects : []).filter((p) => p && p.name).map((p) => [String(p.name), p]));
     // An open task whose category is not in the projects list still gets a card, under its own heading.
     const listed = new Set(projNames());
@@ -1923,42 +2182,53 @@ details.grp[open] > .grphead .grpsub { display: none; }
     const html = shown.map((g) => {
       const ps = g.projects.map((p) => ({ ...(full.get(p.name) || {}), ...p })).filter(match);
       if (!ps.length) return "";
-      return `<section class="group">${g.umbrella ? `<h2>${esc(g.umbrella)} <span class="n">${ps.length}</span></h2>` : ""}<div class="pjgrid">${ps.map(projCard).join("")}</div></section>`;
+      return g.umbrella ? foldSec("pj:" + g.umbrella, `${esc(g.umbrella)} <span class="n">${ps.length}</span>`, `<div class="pjgrid">${ps.map(projCard).join("")}</div>`) : `<section class="group"><div class="pjgrid">${ps.map(projCard).join("")}</div></section>`;
     }).join("");
-    $("groups").innerHTML = html || (projList().length
-      ? '<div class="empty"><b>No project matches.</b><span>Clear the search or pick All above.</span></div>'
-      : '<div class="empty"><b>No open tasks yet.</b><span>Each category of an open task becomes a project card here.</span></div>');
+    const hid = untiedN([...state.tasks.values()].filter((t) => OPEN.includes(t.status)));
+    $("groups").innerHTML = (html || (projList().length
+      ? `<div class="empty"><b>No project matches${f.kind !== "all" ? ` for ${esc(f.name)}` : ""}.</b><span>Clear the search, pick All above${f.kind !== "all" ? ", or choose Everyone at the top" : ""}.</span></div>`
+      : '<div class="empty"><b>No open tasks yet.</b><span>Each category of an open task becomes a project card here.</span></div>'))
+      + (hid ? `<p class="fhid">${hidLine("projects", hid)}</p>` : "");
   }
   function renderTabs() {
     document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === state.tab)));
-    $("peopleN").textContent = peopleMap().size || "";
-    $("projN").textContent = projList().length || "";
+    const f = curFilter();
+    $("peopleN").textContent = [...peopleMap().keys()].filter((n) => personShown(n, f)).length || "";
+    $("projN").textContent = (f.kind === "all" ? projList().length : projList().filter((p) => projInfo(p).open.length).length) || "";
     $("filterBtn").hidden = state.tab !== "tasks";
     $("ubar").hidden = state.tab !== "projects" || !umbrellaGroups().some((g) => g.umbrella);
     $("q").placeholder = state.tab === "people" ? "Search people and task titles" : state.tab === "projects" ? "Search projects and task titles" : "Search titles and notes";
   }
 
+  // A folding group of All tasks, By person or Projects: open unless the viewer folded it; kept with the card groups (gOpen).
+  const foldSec = (key, head, body) => `<details class="group fold" data-gk="${esc(key)}"${gIs(key) ? " open" : ""}><summary><h2>${head}</h2></summary>${body}</details>`;
   function render() {
     $("catList").innerHTML = allCats().map((c) => `<option value="${esc(c)}"></option>`).join("");
+    renderBar();
     renderDrawer();
     renderTabs();
     if (state.tab === "people") { renderPeople(); return; }
     if (state.tab === "projects") { renderProjects(); return; }
     renderViewbar();
     document.documentElement.style.setProperty("--cols", gridCols());
-    const vis = visible();
+    document.documentElement.style.setProperty("--cols-min", gridMin() + "px");
+    const base = visibleBase(), f = curFilter(), vis = base.filter((t) => fPass(t, "tasks", f)), hid = untiedN(base);
     const sort = sorter(), cw = cardFor();
-    const head = `<div class="head" aria-hidden="true"><span>ID</span><span>Task</span>${shownCols().map((c) => `<span>${c.label}</span>`).join("")}</div>`;
+    const cs = colSort();
+    const hcell = (key, label) => { const on = cs && cs[1] === key, dir = on ? cs[2] : "";
+      return `<button type="button" class="hsort${on ? " on" : ""}" data-sortcol="${key}" aria-label="Sort by ${esc(label)}${on ? (dir === "asc" ? ", ascending" : ", descending") : ""}">${esc(label)}${on ? (dir === "asc" ? " ↑" : " ↓") : ""}</button>`; };
+    const head = `<div class="head">${hcell("id", "ID")}${hcell("title", "Task")}${shownCols().map((c) => hcell(c.key, c.label)).join("")}</div>`;
     const html = STATUSES.filter((s) => state.view.statuses.includes(s)).map((s) => {
       const items = vis.filter((t) => t.status === s).sort(sort);
       if (!items.length) return "";
-      return `<section class="group"><h2>${esc(stLabel(s))} <span class="n">${items.length}</span></h2><div class="list">${head}${items.map((t) => rowHtml(t, cw)).join("")}</div></section>`;
+      return foldSec("st:" + s, `${esc(stLabel(s))} <span class="n">${items.length}</span>`, `<div class="list">${head}${items.map((t) => rowHtml(t, cw)).join("")}</div>`);
     }).join("");
     const unknown = [...state.tasks.values()].filter((t) => !STATUSES.includes(t.status)).length;
     const notice = unknown ? `<div class="empty"><span>${unknown} ${unknown === 1 ? "task has" : "tasks have"} a status this page does not know. Check <code>statuses</code> in the page's config block.</span></div>` : "";
     $("groups").innerHTML = notice + (html || (state.tasks.size
-      ? '<div class="empty"><b>No tasks match this view.</b><span>Turn on more statuses or categories above, clear the search, or use Reset view.</span></div>'
-      : '<div class="empty"><b>The board is empty.</b><span>Ask Claude to sync the task board to fill it from tasks.md, or add the first task with New task.</span></div>'));
+      ? `<div class="empty"><b>No tasks match this view${f.kind !== "all" ? ` for ${esc(f.name)}` : ""}.</b><span>Turn on more statuses or categories above, clear the search, use Reset view${f.kind !== "all" ? ", or choose Everyone at the top" : ""}.</span></div>`
+      : '<div class="empty"><b>The board is empty.</b><span>Ask Claude to sync the task board to fill it from tasks.md, or add the first task with New task.</span></div>'))
+      + (hid ? `<p class="fhid">${hidLine("tasks", hid)}</p>` : "");
   }
 
   // Tick or untick prep items: the page changes at once, then the board write follows; a failed write puts the item back.
@@ -2080,6 +2350,24 @@ details.grp[open] > .grphead .grpsub { display: none; }
     if (col) { state.view.cols = toggle(state.view.cols, col.dataset.col); save(); render(); return; }
     if (e.target.closest("#resetView")) { state.view = { ...DEFAULT_VIEW, statuses: OPEN.slice(), hiddenCats: [], cols: DEFAULT_VIEW.cols.slice() }; state.q = ""; $("q").value = ""; save(); render(); }
   });
+  document.addEventListener("click", (e) => {
+    const h = e.target.closest("[data-sortcol]"); if (!h) return;
+    const k = h.dataset.sortcol, cur = colSort();
+    const firstDir = ["added", "id"].includes(k) ? "desc" : "asc";
+    state.view.sort = cur && cur[1] === k ? `col:${k}:${cur[2] === "asc" ? "desc" : "asc"}` : `col:${k}:${firstDir}`;
+    save(); render();
+  });
+  // The people filter: a pill (Everyone, a team; the active one returns to Everyone), the person select, the line that
+  // shows the rows tied to nobody, and the Group by switch.
+  document.addEventListener("click", (e) => {
+    const fp = e.target.closest("[data-filt]");
+    if (fp) { const kind = fp.dataset.filt, key = fp.dataset.fkey || "", f = curFilter(); setFilter(kind !== "all" && f.kind === kind && f.key === key ? "all" : kind, key); return; }
+    const un = e.target.closest("[data-untied]");
+    if (un) { const v = un.dataset.untied; if (showUntied.has(v)) showUntied.delete(v); else showUntied.add(v); render(); renderTop(); return; }
+    const gb = e.target.closest("[data-groupby]");
+    if (gb && !gb.disabled) { groupBy = gb.dataset.groupby === "team" ? "team" : "person"; lsSet(GB_KEY, groupBy); renderTop(); }
+  });
+  document.addEventListener("change", (e) => { if (e.target && e.target.id === "personSel") { const v = e.target.value; setFilter(v ? "person" : "all", v); $("personSel")?.focus({ preventScroll: true }); } });
   $("sortSel").addEventListener("change", (e) => { state.view.sort = e.target.value; save(); render(); });
   window.addEventListener("hashchange", () => { state.tab = tabFromHash(); render(); });
   let qt; $("q").addEventListener("input", (e) => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 120); });
@@ -2120,12 +2408,12 @@ details.grp[open] > .grphead .grpsub { display: none; }
     say("", "Saving");
     // The panel's copy takes the new value at once, so a second edit before the echo compares against it.
     const before = {}; Object.keys(changed).forEach((k) => { before[k] = t[k]; });
-    Object.assign(t, changed);
+    Object.assign(t, changed); pmMemo = null;   // the people of this task may have changed (POC, RACI)
     try {
       await state.db.doc("tasks/" + id).update({ ...changed, ...edited(t, changed), dirty: true, lastChanged: today, editedAt: new Date().toISOString() });
       say("ok", "Saved"); setTimeout(() => { const m = $("as-" + id); if (m && m.textContent === "Saved") m.textContent = ""; }, 2000);
     } catch (err) {
-      Object.assign(t, before);
+      Object.assign(t, before); pmMemo = null;
       el.value = key === "raci" ? raciOf(t).join(", ") : t[key] || "";
       say("err", err?.code === "invalid_argument" ? "You can view this board but not edit it." : "Could not save. Try again.");
     }
@@ -2537,9 +2825,10 @@ details.grp[open] > .grphead .grpsub { display: none; }
       renderConfirm(); renderToday();
     }, () => {});
     db.collection("meta").onSnapshot((snap) => {
-      const d = snap.docs.find((x) => x.exists && x.id === "projects");
+      const d = snap.docs.find((x) => x.exists && x.id === "projects"), tm = snap.docs.find((x) => x.exists && x.id === "teams");
       state.projects = d ? d.data() : null;
-      render();
+      state.teamsDoc = tm ? tm.data() : null; state.metaSeen = true;   // meta/teams wins over BOARD_CONFIG.teams
+      render(); renderTop();
     }, () => {});
     db.collection("remread").onSnapshot((snap) => {
       state.remRead = new Map(snap.docs.filter((d) => d.exists).map((d) => [d.id, d.data()]));
@@ -2554,7 +2843,7 @@ details.grp[open] > .grphead .grpsub { display: none; }
       renderToday(); renderDrawer();
     }, () => {});
     db.collection("confirm").onSnapshot((snap) => {
-      state.confirm = new Map(snap.docs.filter((d) => d.exists).map((d) => [d.id, { ...d.data(), id: d.id }]));
+      state.confirm = new Map(snap.docs.filter((d) => d.exists).map((d) => [d.id, { ...d.data(), id: d.id }])); state.confirmSeen = true;
       render(); renderConfirm(); renderToday();
     }, () => { $("confirmList").innerHTML = '<div class="cq-empty"><b>The cards stopped updating.</b> Reload the page to reconnect.</div>'; });
     db.collection("setup").onSnapshot((snap) => {

@@ -38,7 +38,7 @@
    "end": "10:00"
   },
   {
-   "name": "Josh Reed",
+   "name": "Dario Quillen",
    "meeting": "Booking flow walk-through",
    "start": "11:00",
    "end": "11:30",
@@ -122,6 +122,27 @@
    "rule": "Project weight",
    "why": "Critical launch on 2026-03-13.",
    "sub": "Launch on 2026-03-13"
+  },
+  {
+   "ref": "task:T011",
+   "rank": 6,
+   "rule": "Someone waits",
+   "why": "Sam Okafor needs the guide a day before the launch on 2026-03-13.",
+   "sub": "Clinics need it before the launch"
+  },
+  {
+   "ref": "task:T013",
+   "rank": 7,
+   "rule": "Smaller first",
+   "why": "Ivo Penhallow waits on one list from support; about an hour.",
+   "sub": "Ivo waits on one list"
+  },
+  {
+   "ref": "task:T006",
+   "rank": 8,
+   "rule": "Untouched",
+   "why": "Wenna Coldrey asked the data team a week ago and nothing has come back.",
+   "sub": "A week without a reply"
   }
  ],
  "learned": ""

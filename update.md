@@ -1,6 +1,6 @@
 # Update your board to this version of the kit
 
-For a board that was set up from an earlier version of this kit. A board on 1.2.0 takes the short route in the last section, "From 1.2.0 to 1.3.0". Every older board, from the first version (2026-11-17) to 1.1.0, takes the same route to release 1.3.0: the current page, scripts and templates, with the owner's own values and rules kept. Open Claude Code in your board folder, the one that holds `tasks.md` and `BRAIN.md`, and say:
+For a board that was set up from an earlier version of this kit. A board on 1.3.0 takes the short route in the last section, "From 1.3.0 to 1.4.0". A board on 1.2.0 takes the section "From 1.2.0 to 1.3.0", and every older board, from the first version (2026-11-17) to 1.1.0, takes the steps right below; both then finish with part of the last section. Each route ends on release 1.4.0: the current page, scripts and templates, with the owner's own values and rules kept. Open Claude Code in your board folder, the one that holds `tasks.md` and `BRAIN.md`, and say:
 
 > Read `<path to the kit>/update.md` and follow it.
 
@@ -8,6 +8,7 @@ Claude asks for your yes before it publishes the page, writes to its database or
 
 ## What changes for you
 
+- **Teams and people** (from 1.4.0): when you name the teams you work with (an optional Setup step you can skip), a line under the header filters the whole page to one team or one person, and Today, ranked can group its rows by team. The task tables get a Who · size column, headings that sort, and groups that fold.
 - **Today, ranked folds into groups by who waits** (from 1.3.0): one per colleague, one for Claude, one for you alone, each with its count and total time. Claude's housekeeping comes as one checklist card a day, and a card reworked after your comment says so. When you approve work Claude can do, the hourly job starts it in the same run.
 - **The top of the page is one list, Today, ranked.** The reminders to read first sit above it. Below them come tasks and decisions together, each a short title with the reason under it and tags for whose move it is, the project and the date. A row opens in place as its card; a task row gets four answers (Claude does it, I do it today, already done, not today). Drag a row to reorder it, and the next morning's ranking learns from the move.
 - **The day** shows one row per meeting, opening to what you owe, what to ask and what to decide, with links to the cards about that person. Every open card is also in a folded Full queue.
@@ -30,7 +31,7 @@ You are updating an existing board from the kit in the folder that holds this fi
 
 1. The board folder is the current folder. It must hold `tasks.md`, `BRAIN.md`, `board.config.json`, `board/tasks-board.html` and `job/SKILL.md`. If one is missing, say which and stop.
 2. Read the page's address from `BRAIN.md` ("Where things are"). If it is not there, ask for it.
-3. Run `grep -c 'id="rankT"' board/tasks-board.html`. When it prints 1, the page is already 1.3.0: say so and stop. Run `grep -c 'id="rankSec"' board/tasks-board.html`. When it prints 1, the page is 1.2.0: follow the section "From 1.2.0 to 1.3.0" instead of the steps below. Otherwise run `grep -c 'id="topSecs"' board/tasks-board.html` and `grep -c 'id="todaySec"' board/tasks-board.html`. When both print 0, the page is none of the earlier versions: stop and say so.
+3. Run `grep -c 'id="peopleBar"' board/tasks-board.html`. When it prints 1, the page is already 1.4.0: say so and stop. Run `grep -c 'id="rankT"' board/tasks-board.html`. When it prints 1, the page is 1.3.0: follow the section "From 1.3.0 to 1.4.0" instead of the steps below. Run `grep -c 'id="rankSec"' board/tasks-board.html`. When it prints 1, the page is 1.2.0: follow the section "From 1.2.0 to 1.3.0" instead of the steps below. Otherwise run `grep -c 'id="topSecs"' board/tasks-board.html` and `grep -c 'id="todaySec"' board/tasks-board.html`. When both print 0, the page is none of the earlier versions: stop and say so.
 4. Note which optional parts the job uses: open `job/SKILL.md` and see whether it reads meeting notes (by mail or from a folder), mail, chat and the calendar, and whether it has a weekly review.
 
 ### Step 1: keep a way back
@@ -93,8 +94,9 @@ A board without a setup document shows neither the welcome nor the Setup button,
 
 1. Ask the owner to reload the page. Check with them: the reminders and Today, ranked come first; each open card appears once in the list; a row opens as its card; a meeting row opens and a tick works; a draft shows Copy; a field changed in the side panel says "Saved".
 2. Run `python3 board/sync_tasks.py check`.
-3. When the board folder is in a git repository and the owner agreed to commits during setup, commit the changed files with one line.
-4. Report in plain words: what was changed, what was not done and why, and where the backup is. Add or update one line in `BRAIN.md` under "Where things are": "Kit version: 1.3.0".
+3. Do steps J, K and L of the section "From 1.3.0 to 1.4.0" (the page is already current).
+4. When the board folder is in a git repository and the owner agreed to commits during setup, commit the changed files with one line.
+5. Report in plain words: what was changed, what was not done and why, and where the backup is. Add or update one line in `BRAIN.md` under "Where things are": "Kit version: 1.4.0".
 
 ### If something goes wrong
 
@@ -144,7 +146,53 @@ Add the kit's new parts to `job/SKILL.md` in the places the template has them; c
 
 1. Ask the owner to reload the page. Check with them: the groups show with counts and totals; a group folds and stays folded after a reload; a row opens as its card with the reason inside; a field changed in the side panel says "Saved".
 2. Run `python3 board/sync_tasks.py check`.
-3. When the board folder is in a git repository and the owner agreed to commits during setup, commit the changed files with one line.
-4. Report in plain words what was changed, what was not done and why, and where the backup is. Set the line under "Where things are" in `BRAIN.md` to "Kit version: 1.3.0".
+3. Do steps J, K and L of the section "From 1.3.0 to 1.4.0" (the page copied in step C is already current).
+4. When the board folder is in a git repository and the owner agreed to commits during setup, commit the changed files with one line.
+5. Report in plain words what was changed, what was not done and why, and where the backup is. Set the line under "Where things are" in `BRAIN.md` to "Kit version: 1.4.0".
 
 If the new page shows an error or an empty top, publish `board/before-1.3.0/tasks-board.html` to the same address, leaving the capabilities out, and say what you saw.
+
+## From 1.3.0 to 1.4.0
+
+For a board whose page has `id="rankT"` and no `id="peopleBar"` (step 0 item 3). Steps 0 items 1, 2 and 4 hold as above. 1.4.0 adds one optional board document, `meta/teams`, and no collection; a board without teams looks as before, apart from the task tables. Steps marked **(Ask first)** wait for a yes.
+
+### Step G: keep a way back
+
+Copy `board/tasks-board.html`, `job/SKILL.md`, `BRAIN.md` and `docs/formats.md` into `board/before-1.4.0/`. Going back means publishing the old page file again and restoring the other three.
+
+### Step H: the references and the tools
+
+1. Copy the kit's `docs/formats.md` over the board's copy, the kit's `setup.md`, `job/job-template.md` and `board/brain-template.md` into `docs/kit/`, and `tools/preview.py` (and `tools/load_sample.py` when the board has it) into its `tools/`. `sync_tasks.py` did not change.
+2. Run `python3 board/sync_tasks.py check` and fix what it lists.
+
+### Step I: the page (Ask first)
+
+1. As step 3 items 1 and 2 above: keep the `<title>` line and the `window.BOARD_CONFIG` block, copy the kit's page over the board's file and put the two back. Add the kit's `teams: []` line and its comment lines to the kept block when they are missing (a block without them works as `teams: []`). Change nothing else.
+2. Run `python3 tools/preview.py` in the board folder and look at http://localhost:8765/ : the task tables show a Who · size column and headings that sort on a click, and the status groups fold. A filter bar under the header shows only when six or more people appear on open rows. Stop the preview.
+3. Say that the next step publishes the new page to the same address, and wait for yes.
+4. Read the live page once with the Artifact tool. If it differs from `board/before-1.4.0/tasks-board.html`, show the owner the difference before going on.
+5. Publish `board/tasks-board.html` to the page's address, leaving the capabilities out.
+
+### Step J: the rules in BRAIN.md
+
+Section "To confirm cards", bullet "Grouped cards": add the kit's sentence on writing a team member's full name as it stands in `state/teams.json`, after "Each card keeps its own answer." Change nothing else.
+
+### Step K: the hourly job (Ask first)
+
+1. Section "To confirm queue", "Shape every open card for its row": add the kit's sentence on the full names of team members after the one on `person`.
+2. The bullet "Setup answers": add Teams to the list of steps in brackets.
+3. The board write: add `meta/teams` as the kit has it.
+4. Show the owner the changes in a short list and wait for yes before saving. The scheduled task itself does not change.
+
+### Step L: the Teams step (optional)
+
+When the board has `state/setup.json`, add the Teams step to it from the kit's `sample/state/setup.json` (the step with `id` `teams`) as `todo`, after Work areas, and write the steps back to board document `setup/state` with an `update` that carries only `steps`. Tell the owner in one line that the step is optional, that the board works without it, and that the Setup button now lists it. Ask no team question now. A board without `state/setup.json` skips this step: the owner can name teams later in a chat session about the board, which follows the Teams row of `setup.md`, "Later steps".
+
+### Step M: check and report
+
+1. Ask the owner to reload the page. Check with them: the task tables show the Who · size column; a status group folds and stays folded after a reload; Setup lists Teams.
+2. Run `python3 board/sync_tasks.py check`.
+3. When the board folder is in a git repository and the owner agreed to commits during setup, commit the changed files with one line.
+4. Report in plain words what was changed, what was not done and why, and where the backup is. Set the line under "Where things are" in `BRAIN.md` to "Kit version: 1.4.0".
+
+If the new page shows an error or an empty top, publish `board/before-1.4.0/tasks-board.html` to the same address, leaving the capabilities out, and say what you saw.

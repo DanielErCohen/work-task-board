@@ -1,0 +1,26 @@
+{
+ "id": "T011",
+ "description": "Agree the clinic support guide for online rescheduling with Rosa Lindqvist. Done means the guide covers moving and cancelling a booking, with screenshots, and reaches the clinics before the launch.",
+ "decision": {
+  "date": "2026-03-09",
+  "kind": "decision",
+  "source": "Chat with Rosa Lindqvist",
+  "text": "Rosa sends the draft by 2026-03-11 and Megan reads it the same day.",
+  "url": ""
+ },
+ "details": [
+  "Next: read Rosa's draft the day it arrives.",
+  "Waiting on: Rosa Lindqvist's draft, due 2026-03-11.",
+  "People: Sam Okafor answers the clinic calls in the launch week."
+ ],
+ "short": "Agree the clinic support guide",
+ "actor": {
+  "kind": "waiting",
+  "who": "Rosa Lindqvist"
+ },
+ "size": "15m",
+ "blocks": [
+  "Sam Okafor"
+ ],
+ "notesHash": "5b90569b7def"
+}

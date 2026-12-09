@@ -130,7 +130,7 @@ def build(data, owner="", built_for=None, about="", setup=None):
                 "confirm": cards,
                 "brief": {"today": read(state / "brief-today.json")} if (state / "brief-today.json").exists() else {},
                 "prep": {},
-                "meta": {"projects": read(state / "projects.json")} if (state / "projects.json").exists() else {},
+                "meta": {name: read(state / (name + ".json")) for name in ("projects", "teams") if (state / (name + ".json")).exists()},
                 "setup": {"state": read(setup)} if setup and setup.exists() else {}}
     finally:
         shutil.rmtree(out, ignore_errors=True)   # the export folder is only needed to build the seed

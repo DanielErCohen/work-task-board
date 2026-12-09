@@ -1,0 +1,46 @@
+{
+ "state": "open",
+ "answer": "",
+ "choice": "",
+ "comment": "",
+ "answeredAt": "",
+ "appliedAt": "",
+ "result": "",
+ "id": "support-guide-screens-2026-03-10",
+ "title": "Pick the screenshots for the clinic support guide",
+ "short": "Pick the guide's screenshots",
+ "actor": {
+  "kind": "alone"
+ },
+ "size": "5m",
+ "question": "Rosa Lindqvist's guide needs three screenshots of the reschedule screen. The final screen is built; two of the three are ready to capture today.",
+ "recommendation": "Use the two finished screens now and add the third after Dario's fix to the default setting. Confirm tells Rosa which screens to use.",
+ "recAction": "answer",
+ "lane": "delivery",
+ "relatedTask": "T011",
+ "origin": "chat",
+ "meeting": "Chat with Rosa Lindqvist, 2026-03-09",
+ "sourceUrl": "",
+ "urgent": false,
+ "dueBy": "2026-03-11",
+ "priority": 2,
+ "urgencyNote": "the draft is due",
+ "prepared": [
+  "Checked which reschedule screens are final in staging: the patient view and the confirmation are."
+ ],
+ "options": [
+  {
+   "key": "A",
+   "label": "Use the two finished screens",
+   "detail": "The third follows after the fix.",
+   "recommended": true
+  },
+  {
+   "key": "B",
+   "label": "Wait for all three",
+   "detail": "The guide reaches the clinics a day later."
+  }
+ ],
+ "kind": "think",
+ "createdAt": "2026-03-10T07:46:00Z"
+}

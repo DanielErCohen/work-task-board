@@ -1,0 +1,25 @@
+{
+ "id": "T013",
+ "description": "Plan the reminder settings page with Nadia Brennan for after the launch. Done means the five settings clinics ask for most are agreed and Nadia has the list.",
+ "decision": {
+  "date": "2026-03-05",
+  "kind": "decision",
+  "source": "Weekly with Erin Bennett",
+  "text": "Nadia Brennan takes the reminder settings page after the launch.",
+  "url": "meeting:2026-03-05_weekly-erin-megan"
+ },
+ "details": [
+  "Next: send Ivo Penhallow the top settings requests from support.",
+  "People: Nadia Brennan designs the page; Ivo Penhallow builds it."
+ ],
+ "short": "Plan reminder settings with Nadia",
+ "actor": {
+  "kind": "person",
+  "who": "Ivo Penhallow"
+ },
+ "size": "1h",
+ "blocks": [
+  "Ivo Penhallow"
+ ],
+ "notesHash": "413993d04e0f"
+}

@@ -32,6 +32,7 @@ So far only the author's own Claude sessions have run this setup. No other perso
 ## What you get
 
 - **One page that follows your day.** At the top: the reminders to read first, then **Today, ranked**: one list of what to do now, tasks and decisions together, each a short title with a subtitle below it and its size. The rows fold into groups by who waits (one per colleague, one for Claude, one for you alone), each with its count and total time, and the list header shows the time for the whole day. A row opens in place; drag it to reorder within its group, and the next morning's ranking learns from the move. Then **The day** (one row per meeting from your calendar, with what you owe, what to ask and what to decide together). Below it, every task, grouped and searchable, and a **Projects** tab with each project's state.
+- **Teams and people.** Name the teams you work with (an optional Setup step) and a line under the header filters the whole page to one team or one person, with a count on each; Today, ranked can group its rows by team instead of by person. It stays useful with dozens of people.
 - **Decisions prepared for you.** Each one arrives as a card: a drafted message, a comparison table, bars, free time slots or a plain question, with a recommendation. You pick an option and press Send. Claude's own housekeeping comes as one checklist a day: untick what you do not want and press Apply. A card Claude reworked after your comment says so, with your words on hover.
 - **A task list in plain text.** One table in a file called `tasks.md`, in your own notes folder. The page shows a copy of it. Each task opens to a description, the last decision, its history and its sources. You change a field there and it saves; a note marked **Ask Claude** becomes work for the next run.
 - **An Ask Claude box on the page.** You add, change or close a task by writing one sentence.
@@ -68,7 +69,7 @@ What a connector reads goes to Claude, like anything you paste into a chat. Chec
 | [job/](job/README.md) | The template of the hourly job and its two helper scripts |
 | [skill/](skill/README.md) | The template of a "sync the board" command for when you edit `tasks.md` by hand |
 | [docs/](docs/README.md) | The formats of a task row, a task summary, a card and the morning page, and three pictures of the board |
-| [sample/](sample/README.md) | Ten invented tasks, seven cards and one invented day, to try the board before you use your own data |
+| [sample/](sample/README.md) | Thirteen invented tasks, eight cards, three teams and one invented day, to try the board before you use your own data |
 | `tools/` | `preview.py` shows the page on your own computer and publishes nothing; `load_sample.py` copies the sample into a board folder with its dates moved to today |
 | `tests/` | The automated checks of the scripts, the page's code and the templates. Run them in the kit folder with `python3 -m unittest discover -s tests` |
 | [SECURITY.md](SECURITY.md) | How to report a security problem, and what the kit does with your data |

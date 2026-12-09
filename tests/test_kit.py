@@ -670,6 +670,122 @@ class GroupedCardTests(unittest.TestCase):
             self.assertIn('%s: ' % (size if size.isalpha() else '"%s"' % size), page.split("const SIZE_MIN", 1)[1].split("\n", 1)[0], size)
 
 
+class TeamsFilterTests(TempBoard):
+    """Release 1.4.0: who a row belongs to, the teams and people filter, team grouping, and the sample's teams."""
+
+    def people_match(self, harness):
+        """Run the page's <people-match> block in node with `harness` after it; returns the JSON the harness prints."""
+        page = read(PAGE)
+        m = re.search(r"// <people-match>.*?\n(.*?)\n\s*// </people-match>", page, re.S)
+        self.assertTrue(m, "the page has no <people-match> block")
+        f = self.tmp / "pm.js"
+        write(f, m.group(1) + "\n" + harness)
+        r = subprocess.run([NODE, str(f)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8", timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    @unittest.skipUnless(NODE, "node is not on PATH")
+    def test_15_people_of_a_row(self):
+        out = self.people_match(r"""
+const task = { id: "T001", actor: { kind: "waiting", who: "Erin  Bennett " }, poc: "Dario Quillen", raci: "A, C: Rosa Lindqvist",
+  notes: "RACI: A. With: Liam Ortiz (owe); Nadia Brennan (discuss). 2026-03-09 note: text." };
+const card = { id: "c1", actor: { kind: "alone" }, person: "Steve Walker", relatedTask: "T001" };
+const lone = { id: "c2", actor: { kind: "claude" } };
+console.log(JSON.stringify({
+  task: PM.namesOf(task), card: PM.namesOf(card, (id) => (id === "T001" ? task : null)), lone: PM.namesOf(lone, () => null),
+  letters: PM.raciNames("R, A"), roles: PM.raciNames("Responsible, accountable; CONSULTED, Informed"), withLine: PM.withPeople(task.notes),
+}));""")
+        self.assertEqual(out["task"], ["Erin Bennett", "Dario Quillen", "Rosa Lindqvist", "Liam Ortiz", "Nadia Brennan"])
+        self.assertEqual(out["card"], ["Steve Walker", "Erin Bennett", "Dario Quillen", "Rosa Lindqvist", "Liam Ortiz", "Nadia Brennan"])
+        self.assertEqual(out["lone"], [])
+        self.assertEqual(out["letters"], [])
+        self.assertEqual(out["roles"], [], "spelled-out roles are not names")
+        self.assertEqual(out["withLine"], [{"name": "Liam Ortiz", "kind": "owe"}, {"name": "Nadia Brennan", "kind": "discuss"}])
+
+    @unittest.skipUnless(NODE, "node is not on PATH")
+    def test_15_names_match_case_trim_and_first_name_rule(self):
+        out = self.people_match(r"""
+const teams = [
+  { name: "Checkout", lead: "erin bennett", members: [" ERIN BENNETT", "Dario", "Sam"] },
+  { name: "Data", members: ["Wenna Coldrey", "Erin Bennett"] },
+  { name: "", members: ["Nobody Here"] }, { name: "checkout", members: ["Twice Named"] }, "not a team",
+];
+const rows = [
+  { ref: "task:T1", names: ["Erin Bennett"] }, { ref: "task:T2", names: ["Dario Quillen"] },
+  { ref: "card:a", names: ["Sam Okafor"] }, { ref: "card:b", names: ["Sam Quint"] },
+  { ref: "card:c", names: ["Wenna Coldrey", "Megan Clark"] }, { ref: "card:d", names: ["megan"] }, { ref: "card:e", names: [] },
+];
+const ix = PM.index(rows, teams, "Megan Clark");
+const t = (n) => ix.teams.find((x) => x.name === n);
+console.log(JSON.stringify({
+  teams: ix.teams.map((x) => [x.name, x.n, x.lead, [...x.keys].sort()]),
+  rowKeys: Object.fromEntries([...ix.rowKeys]),
+  people: [...ix.people.values()].map((p) => [p.name, p.n]).sort(),
+  teamOfErin: ix.teamOf(ix.keysOf(["erin bennett"])), teamOfWenna: ix.teamOf(ix.keysOf(["Wenna Coldrey"])), teamOfGreg: ix.teamOf(ix.keysOf(["Greg Lewis"])),
+  key: [ix.key("  dario  "), ix.key("Sam"), ix.key("Unknown")],
+}));""")
+        teams = {x[0]: x for x in out["teams"]}
+        self.assertEqual(sorted(teams), ["Checkout", "Data"], "a nameless or repeated team is left out")
+        # "Dario" stands for Dario Quillen (the only Dario seen); "Sam" stays a first name, because two people are called Sam.
+        self.assertEqual(teams["Checkout"][3], ["dario quillen", "erin bennett", "sam"])
+        self.assertEqual(teams["Checkout"][1], 2)
+        self.assertEqual(teams["Checkout"][2], "Erin Bennett")
+        self.assertEqual(teams["Data"][1], 2)
+        self.assertEqual(out["rowKeys"]["card:c"], ["wenna coldrey"], "the owner is nobody's person")
+        self.assertEqual(out["rowKeys"]["card:d"], [], "the owner's first name is the owner")
+        self.assertEqual(out["rowKeys"]["card:e"], [])
+        self.assertIn(["Sam Okafor", 1], out["people"])
+        self.assertIn(["Sam", 0], out["people"])
+        self.assertNotIn("Megan Clark", [p[0] for p in out["people"]])
+        self.assertEqual([out["teamOfErin"], out["teamOfWenna"], out["teamOfGreg"]], [0, 1, -1], "first team in config order")
+        self.assertEqual(out["key"], ["dario quillen", "sam", "unknown"])
+
+    def test_15_page_has_the_filter_and_team_grouping(self):
+        page = read(PAGE)
+        for marker in ('id="peopleBar"', 'STORE_KEY + ":filter"', 'STORE_KEY + ":groupby"', "teams: []",
+                       'data-groupby="team"', 'id="rankF"', 'id="rankHid"', "not tied to anyone", '"Other people"', "function rankGroupOf(",
+                       "function curFilter(", "overflow-x: auto", 'data-sortcol=', "const foldSec", 'label: "Who · size"', 'details.group.fold'):
+            self.assertTrue(marker in page, marker)
+        # The filter is kept per viewer inside try/catch, and every page view reads it.
+        for fn in ("function visibleBase(", "function renderPeople(", "function projInfo(", "function renderRanked("):
+            self.assertTrue(fn in page, fn)
+        self.assertIn("rankedShown()", page.split("ArrowDown", 1)[1].split("rankMoved(ref", 1)[0], "arrow keys move rows among the shown rows")
+
+    def test_15_sample_teams_cover_open_rows(self):
+        teams = json.loads(read(REPO / "sample" / "state" / "teams.json"))["teams"]
+        self.assertTrue(2 <= len(teams) <= 3, teams)
+        state = REPO / "sample" / "state"
+        open_text = [l for l in task_rows(REPO / "sample" / "tasks.md") if l.split("|")[3].strip() not in ("Done", "Abandoned")]
+        open_text += [read(p) for p in (state / "confirm-queue").glob("*.json") if json.loads(read(p))["state"] == "open"]
+        for t in teams:
+            self.assertTrue(t["name"] and t["members"], t)
+            if t.get("lead"):
+                self.assertIn(t["lead"], t["members"])
+            hits = [x for x in open_text if any(m in x for m in t["members"])]
+            self.assertGreaterEqual(len(hits), 2, t["name"])
+
+    def test_15_sample_loader_and_preview_carry_the_teams(self):
+        folder = self.board()
+        self.assertTrue((folder / "state" / "teams.json").is_file())
+        out = self.tmp / "site"
+        r = run(PREVIEW, "--no-serve", "--out", out, cwd=self.tmp)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        html = read(out / "index.html")
+        self.assertIn('"teams": {"teams"', html)
+        self.assertIn("Clinic support", html)
+
+    def test_15_teams_step_in_setup_and_docs(self):
+        steps = json.loads(read(REPO / "sample" / "state" / "setup.json"))["steps"]
+        teams = [x for x in steps if x["id"] == "teams"]
+        self.assertEqual(len(teams), 1)
+        self.assertEqual(teams[0]["kind"], "answer")
+        self.assertIn("Full Name, Full Name", teams[0]["question"])
+        self.assertIn("Teams (`teams`)", read(REPO / "setup.md"))
+        self.assertIn("meta/teams", read(REPO / "docs" / "formats.md"))
+        for name in ("board/brain-template.md", "job/job-template.md"):
+            self.assertIn("meta/teams", read(REPO / name), name)
+
+
 class DocsTests(unittest.TestCase):
     def test_05_every_placeholder_is_named_in_setup(self):
         setup = read(REPO / "setup.md")

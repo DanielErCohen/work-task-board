@@ -9,14 +9,14 @@
   "url": ""
  },
  "details": [
-  "Next: Josh Reed ships the fix and Megan checks the three clinic time zones in staging.",
+  "Next: Dario Quillen ships the fix and Megan checks the three clinic time zones in staging.",
   "Numbers: about 3 missed appointments per affected clinic a week; three clinics reported on 2026-03-09 and one on 2026-03-06."
  ],
  "short": "Fix late reminder texts",
  "actor": {
   "kind": "waiting",
-  "who": "Josh Reed"
+  "who": "Dario Quillen"
  },
  "size": "1h",
- "notesHash": "1ddc4fbd8705"
+ "notesHash": "a8339f8e1b5d"
 }

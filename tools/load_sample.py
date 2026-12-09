@@ -5,7 +5,8 @@
 
 The sample was written for one invented day (the date in sample/state/brief-today.json). The page shows a
 brief only on its own day, so this script moves every date in the copy by the same number of days: task
-dates, note dates, card dates, the brief and the meeting file names. --date picks another target day than
+dates, note dates, card dates, the brief and the meeting file names. It copies the sample's teams too (state/teams.json,
+the content of board document meta/teams). --date picks another target day than
 today; --no-shift copies the files as they are. The destination must not already hold a tasks.md, summaries, cards, files in meetings/ or a state/brief-today.json.
 """
 import json, re, shutil, subprocess, sys
@@ -52,6 +53,8 @@ def copy_sample(dest, target=None, shift=True):
         out = dest / move(src.relative_to(SAMPLE).as_posix())
         if src.name == "board.config.json" and out.exists():
             continue   # the folder already has its own config; keep it
+        if src.name == "teams.json" and out.exists():
+            continue   # the folder already lists its own teams; keep them
         if src.name == "sweep-sources.json":
             continue   # a shape to copy from, with placeholder ids; the setup writes the real one
         if src.name == "setup.json":

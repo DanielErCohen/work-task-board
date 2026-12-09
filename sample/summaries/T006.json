@@ -1,22 +1,22 @@
 {
  "id": "T006",
- "description": "Get the corrected churn export from the data team. Done means the export matches the dashboard and Karen Brooks has signed it off.",
+ "description": "Get the corrected churn export from the data team. Done means the export matches the dashboard and Wenna Coldrey has signed it off.",
  "decision": {
   "date": "2026-03-03",
   "kind": "update",
-  "source": "Mail from Karen Brooks",
-  "text": "The churn export lists 6,200 accounts and the dashboard says 5,700; Karen asked the data team for a corrected export.",
+  "source": "Mail from Wenna Coldrey",
+  "text": "The churn export lists 6,200 accounts and the dashboard says 5,700; Wenna asked the data team for a corrected export.",
   "url": ""
  },
  "details": [
-  "Waiting on: the data team's reply to Karen Brooks.",
+  "Waiting on: the data team's reply to Wenna Coldrey.",
   "Numbers: 500 accounts differ between export and dashboard."
  ],
  "short": "Get the corrected churn export",
  "actor": {
   "kind": "waiting",
-  "who": "Karen Brooks"
+  "who": "Wenna Coldrey"
  },
  "size": "15m",
- "notesHash": "7caa75184a70"
+ "notesHash": "14f44694c3d0"
 }

@@ -1,0 +1,31 @@
+{
+ "teams": [
+  {
+   "name": "Booking app",
+   "lead": "Dario Quillen",
+   "members": [
+    "Dario Quillen",
+    "Erin Bennett",
+    "Nadia Brennan",
+    "Ivo Penhallow"
+   ]
+  },
+  {
+   "name": "Data",
+   "lead": "Wenna Coldrey",
+   "members": [
+    "Wenna Coldrey",
+    "Liam Ortiz"
+   ]
+  },
+  {
+   "name": "Clinic support",
+   "lead": "Rosa Lindqvist",
+   "members": [
+    "Rosa Lindqvist",
+    "Sam Okafor"
+   ]
+  }
+ ],
+ "changedAt": "2026-03-09T16:00:00Z"
+}

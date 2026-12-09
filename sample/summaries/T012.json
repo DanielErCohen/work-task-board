@@ -1,0 +1,25 @@
+{
+ "id": "T012",
+ "description": "Check Liam Ortiz's rebuilt churn query before the dashboard changes. Done means the dashboard and the corrected export give the same count.",
+ "decision": {
+  "date": "2026-03-06",
+  "kind": "update",
+  "source": "Mail from Wenna Coldrey",
+  "text": "Liam Ortiz rebuilt the churn query and wants a second pair of eyes before the dashboard changes.",
+  "url": ""
+ },
+ "details": [
+  "Next: book 30 minutes with Liam once the corrected export is in.",
+  "Numbers: the export and the dashboard differ by 500 accounts."
+ ],
+ "short": "Check the churn fix with Liam",
+ "actor": {
+  "kind": "person",
+  "who": "Liam Ortiz"
+ },
+ "size": "15m",
+ "blocks": [
+  "Liam Ortiz"
+ ],
+ "notesHash": "a3268baa4fa8"
+}

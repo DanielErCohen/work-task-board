@@ -12,7 +12,7 @@
       "state": "done",
       "kind": "say",
       "say": "Bring my own tasks into my board",
-      "detail": "10 tasks"
+      "detail": "13 tasks"
     },
     {
       "id": "calendar",
@@ -72,7 +72,7 @@
       "question": "Who do you report to, who reports to you, and who do you meet every week? Names, roles, and any rule for writing to them.",
       "answer": "",
       "answeredAt": "",
-      "detail": "Steve, Erin, Josh, Greg",
+      "detail": "Steve, Erin, Dario, Greg",
       "usual": "The usual: no special rules; Claude writes to everyone the same way."
     },
     {
@@ -86,6 +86,18 @@
       "answeredAt": "",
       "detail": "Roadmap, delivery, discovery, general",
       "usual": "The usual: one area, general."
+    },
+    {
+      "id": "teams",
+      "title": "Teams",
+      "adds": "Filter the board by team or person, and group the day by team.",
+      "state": "todo",
+      "kind": "answer",
+      "question": "Which teams do you work with, and who is in each? One line per team: Team name: Full Name, Full Name, ... Mark the lead with (lead).",
+      "usual": "The usual: no teams; the board groups the day by person. You can skip this step.",
+      "answer": "",
+      "answeredAt": "",
+      "detail": ""
     },
     {
       "id": "limits",

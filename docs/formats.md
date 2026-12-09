@@ -181,7 +181,7 @@ Example:
    "owe": [{"short": "Answer on the staging login", "text": "She reported the broken login on 2026-03-09 and has no reply yet.", "confirm": true}],
    "ask": [],
    "decide": [{"short": "Morning for the usability test", "text": "Three mornings are free on both calendars; the first is 2026-03-16.", "taskId": "T004", "confirm": true}]},
-  {"name": "Josh Reed", "meeting": "Booking flow walk-through", "start": "11:00", "end": "11:30", "when": "today, 11:00", "owe": [], "ask": [], "decide": []}
+  {"name": "Dario Quillen", "meeting": "Booking flow walk-through", "start": "11:00", "end": "11:30", "when": "today, 11:00", "owe": [], "ask": [], "decide": []}
  ]
 }
 ```
@@ -204,6 +204,26 @@ Optional. A task's category is its project. This file groups projects under umbr
 - `name` is the category exactly as in `tasks.md`. `umbrellas` sets the order of the groups.
 - `status` is one sentence, `milestone` is the next dated step or `null`, and `attention` is one sentence when the project needs you, else empty. The page flags a project as needing attention on its own when a task is overdue or a milestone is past or at risk, and as cold when no open task was touched for 7 days.
 - The job writes the file's content to the board document whenever it changes.
+
+## Teams (`state/teams.json`, board document `meta/teams`)
+
+Optional. The teams the owner works with. With at least one team the page shows a filter bar under its header (Everyone, one pill per team with its count of open rows, and a Person list) and a `Group by: Person | Team` switch over Today, ranked. Without teams the bar still shows once six or more people appear on open rows, with the Person list only. The Teams step of the Setup panel writes the file; without it the board groups by person, as before.
+
+```json
+{
+ "teams": [
+  {"name": "Booking app", "lead": "Dario Quillen", "members": ["Dario Quillen", "Erin Bennett", "Nadia Brennan", "Ivo Penhallow"]},
+  {"name": "Data", "lead": "Wenna Coldrey", "members": ["Wenna Coldrey", "Liam Ortiz"]}
+ ],
+ "changedAt": "2026-03-09T16:00:00Z"
+}
+```
+
+- `name` is shown on the pill and as a group heading. The order of `teams` is the order of the pills, and a row that names members of two teams groups under the first.
+- `members` are full names, written as cards and tasks write them. A member written as a first name only matches the one full name seen with that first name, and only when exactly one person on the board has it. `lead` is optional and is shown in the team's group heading.
+- The page reads `meta/teams` first. Without it, it reads `teams` in its config block (`window.BOARD_CONFIG`, the same shape without `changedAt`).
+- A row's people are `actor.who`, `person`, the POC, names written in the RACI cell, and the names of the `With:` marker; a card with `relatedTask` also takes that task's people. The owner is nobody's person. A row with no people (You alone, or Claude without a related task's people) is hidden while a team or a person is chosen, with a line under the list that shows it again.
+- The viewer's choice is kept in the browser (`task-board-view-v1:filter`, `task-board-view-v1:groupby`); a stored team that no longer exists falls back to Everyone.
 
 ## Setup document (`state/setup.json`, board document `setup/state`)
 
@@ -232,7 +252,7 @@ What the setup settled and what is still open. The page reads it for the welcome
 - The page writes `answer`, `answeredAt` and `state: "answered"`, or `state: "done"` with `detail: "The usual"`. Claude applies an answered step and sets it to `done` with a `detail` of a few words.
 - The file also holds `answers`: every answer and usual choice of the setup, by question number (1 to 19). Question 18 is an object: `use`, `calendar`, `mail`, `chat`, `notes` and `readable` (`setup.md`, question 18). A file without it is read as work use with Google Calendar, Gmail, Gemini notes by mail and Slack. It stays in the file and is not written to the page.
 - The page writes only to the board document. Claude reads that document first, takes its changes into the file, and writes back `steps` alone.
-- The steps (up to ten) and what each changes are in `setup.md`, "Later steps".
+- The steps (up to eleven) and what each changes are in `setup.md`, "Later steps".
 
 ## The page's database
 
@@ -244,6 +264,7 @@ What the setup settled and what is still open. The page reads it for the welcome
 | `brief` | `today` | The job, on the first run of the day. |
 | `prep` | `p-<hash>` | The page, when you tick a point in a meeting row as discussed. The task behind it does not change. |
 | `meta` | `projects` | The job, from `state/projects.json`. |
+| `meta` | `teams` | The setup's Teams step, or the job when it applies that step, from `state/teams.json`. |
 | `remread` | The `dayDate` | The page, when you tick the reminders as read: `{dayDate, read, changedAt}`, `read` holding one short hash per reminder. A changed reminder shows as unread again. |
 | `seen` | The task ID | The page, when you open a task's side panel (at most once per ten minutes): `{taskId, at}`. The Projects tab counts it as a touch. |
 | `rankfeedback` | `rf-<dayDate>-<ref>-<time>` | The page, when you drag a row in Today, ranked: `{dayDate, ref, rankShown, rankTo, move: "drag", why: "", at}`. The morning run reads the day's moves to adjust the ranking. |

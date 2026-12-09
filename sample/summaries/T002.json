@@ -9,15 +9,15 @@
   "url": ""
  },
  "details": [
-  "Next: Josh Reed fixes the default setting, then Megan tests one reschedule on a phone and one on a laptop.",
+  "Next: Dario Quillen fixes the default setting, then Megan tests one reschedule on a phone and one on a laptop.",
   "Risk: the clinic support guide is ready on 2026-03-12, one day before launch.",
-  "People: Josh Reed builds the feature; Megan tests and sends the release email."
+  "People: Dario Quillen builds the feature; Megan tests and sends the release email."
  ],
  "short": "Launch online rescheduling",
  "actor": {
   "kind": "waiting",
-  "who": "Josh Reed"
+  "who": "Dario Quillen"
  },
  "size": "half",
- "notesHash": "bd160ecb4234"
+ "notesHash": "420ee112389d"
 }
