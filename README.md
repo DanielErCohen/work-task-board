@@ -8,6 +8,8 @@ Every person, company and figure in the picture is invented. See the same sample
 
 ## Set it up
 
+**You need:** the Claude desktop app with the Code tab, signed in; Python 3.9 or later (the setup checks it); optionally your calendar, mail and chat connected to Claude. [Full list below.](#what-is-checked-for-you)
+
 1. Download the kit: on this repository's page press **Code**, then **Download ZIP**, and double-click the ZIP file so you have the folder `work-task-board-main`. On Windows, right-click the ZIP file and choose **Extract All** instead; a double-click only opens it. Leaving it in your Downloads folder is fine. If you use git, clone the repository instead.
 2. In the Claude desktop app, open the Code tab, start a new session (**+ New**), choose a folder for it (your Documents folder is fine; Claude makes its own folders inside) and paste this one line:
 
@@ -31,12 +33,22 @@ So far only the author's own Claude sessions have run this setup. No other perso
 
 ## What you get
 
-- **One page that follows your day.** At the top: the reminders to read first, then **Today, ranked**: one list of what to do now, tasks and decisions together, each a short title with a subtitle below it and its size. The rows fold into groups by who waits (one per colleague, one for Claude, one for you alone), each with its count and total time, and the list header shows the time for the whole day. A row opens in place; drag it to reorder within its group, and the next morning's ranking learns from the move. Then **The day** (one row per meeting from your calendar, with what you owe, what to ask and what to decide together). Below it, every task, grouped and searchable, and a **Projects** tab with each project's state.
+- **One page that follows your day.**
+  - At the top: the reminders to read first, then **Today, ranked**, one list of what to do now, tasks and decisions together. Each row is a short title with a subtitle and its size.
+  - Rows fold into groups by who waits (one per colleague, one for Claude, one for you alone), each with its count and total time. The list header shows the time for the whole day.
+  - A row opens in place. Drag it to reorder within its group, and the next morning's ranking learns from the move.
+  - Below: **The day** (one row per calendar meeting, with what you owe, what to ask and what to decide together), every task grouped and searchable, and a **Projects** tab with each project's state.
 - **Teams and people.** Name the teams you work with (an optional Setup step) and a line under the header filters the whole page to one team or one person, with a count on each; Today, ranked can group its rows by team instead of by person. It stays useful with dozens of people.
 - **Decisions prepared for you.** Each one arrives as a card: a drafted message, a comparison table, bars, free time slots or a plain question, with a recommendation. You pick an option and press Send. Claude's own housekeeping comes as one checklist a day: untick what you do not want and press Apply. A card Claude reworked after your comment says so, with your words on hover.
 - **A task list in plain text.** One table in a file called `tasks.md`, in your own notes folder. The page shows a copy of it. Each task opens to a description, the last decision, its history and its sources. You change a field there and it saves; a note marked **Ask Claude** becomes work for the next run.
 - **An Ask Claude box on the page.** You add, change or close a task by writing one sentence.
-- **An hourly job on your computer.** It files your meeting notes (by default the notes Gemini mails after a Google Meet call), reads your mail and chat (Gmail and Slack by default) twice a day for requests and promises, checks your calendar, applies the answers you gave on the page and writes the morning's page. It reads, files and prepares, and when you approve work Claude can do, it starts that work in the same run and brings the result back as a card. It never sends, posts or publishes; a message you approve goes out from your next chat with Claude, or stays a text for you to copy when you prefer to send everything yourself. It runs while the Claude app is open and your computer is awake.
+- **An hourly job on your computer.**
+  - It files your meeting notes (by default the notes Gemini mails after a Google Meet call).
+  - It reads your mail and chat (Gmail and Slack by default) twice a day for requests and promises, and checks your calendar.
+  - It applies the answers you gave on the page and writes the morning's page.
+  - When you approve work Claude can do, it starts that work in the same run and brings the result back as a card.
+  - It never sends, posts or publishes. A message you approve goes out from your next chat with Claude, or stays a text for you to copy when you prefer to send everything yourself.
+  - It runs while the Claude app is open and your computer is awake.
 - **A rules file in your words.** `BRAIN.md` holds how Claude works for you: prepare first, ask second, and never act on the list you set without your yes. The setup writes it from your answers. You can change it at any time.
 
 ## What is checked for you
