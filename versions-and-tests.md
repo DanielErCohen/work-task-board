@@ -6,7 +6,7 @@ What changed in each version of the kit, what has been tested and what has not. 
 
 Each entry: what changed, then what it means for an existing board.
 
-- **1.4.0, 2026-12-09, teams and people.** An optional list of teams adds a filter line under the header (Everyone, one pill per team, a Person list), applied to Today, ranked, All tasks, By person and Projects; Today, ranked can group by team; tables fold, sort and fit narrow windows; the sample gains three teams. Names match without case or spaces, and rows tied to nobody are hidden while a filter is on.
+- **1.4.0, 2026-12-09, teams.** An optional list of teams adds a filter under the header: Everyone, one pill per team, a Person list. It applies to Today, ranked, All tasks, By person and Projects. Today, ranked can group by team. Tables fold, sort and fit narrow windows. The sample gains three teams. Names match without case or spaces, and rows tied to nobody are hidden while a filter is on.
   A new optional Setup step, Teams. A board on 1.3.0 updates with "From 1.3.0 to 1.4.0" in `update.md`.
 - **1.3.0, 2026-12-04, groups, sizes and checklists.** Today, ranked folds into groups by who waits (each colleague, Claude, You alone) with counts and total time; rows show a size (`2m` to `days`); a new card kind, `checklist`, holds a day's approvals of Claude's housekeeping; cards show when they were added and revised, with your comment on hover.
   The hourly job starts approved Claude work in the same run through one subagent that writes only to `drafts/`. A board on 1.2.0 updates with "From 1.2.0 to 1.3.0" in `update.md`.

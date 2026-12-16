@@ -29,11 +29,11 @@ What happens after you paste it:
 
 To look before you answer anything, ask Claude to "show me the sample board first". It opens the invented sample on your own computer and publishes nothing.
 
-So far only the author's own Claude sessions have run this setup. No other person has. `versions-and-tests.md` lists what each test covered.
+So far only my own Claude sessions have run this setup. No other person has. `versions-and-tests.md` lists what each test covered.
 
 ## What you get
 
-- **One page that follows your day.**
+- **One page for your day.**
   - At the top: the reminders to read first, then **Today, ranked**, one list of what to do now, tasks and decisions together. Each row is a short title with a subtitle and its size.
   - Rows fold into groups by who waits (one per colleague, one for Claude, one for you alone), each with its count and total time. The list header shows the time for the whole day.
   - A row opens in place. Drag it to reorder within its group, and the next morning's ranking learns from the move.
